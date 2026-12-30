@@ -70,4 +70,6 @@
 - [x] Implement Google OAuth helper & API routes (`providers`, `start`, `callback`, `exchange`)
 - [x] Add Google Sign-In unit tests (`src/lib/auth/google.test.ts`)
 - [x] Add `Continue with Google` UI to Web (`AuthScreen.tsx`) and Mobile (`AuthScreen.tsx` + `expo-web-browser`/`expo-linking`)
-- [ ] Deploy to Vercel, push `main` to `https://github.com/ThangNguyenTan/home-inventory.git`, and rebuild signed Android APK
+- [x] Wire dual-mode Google OAuth (Direct Google OAuth priority + Neon Auth Google OAuth bridge fallback)
+- [x] Deploy to Vercel, push `main` to `https://github.com/ThangNguyenTan/home-inventory.git`, and rebuild signed Android APK (`22.28 MB`, verified v2)
+- [ ] Add `https://home-shelf-psi.vercel.app` to Neon Auth Trusted Domains in Neon Console (1-step external console action; zero redeploy needed)

@@ -7,6 +7,8 @@ import {
 } from "./crypto";
 import type { UserRecord } from "./types";
 
+export type GoogleOAuthMode = "direct" | "neon";
+
 export interface GoogleProfile {
   sub: string;
   email: string;
@@ -14,17 +16,60 @@ export interface GoogleProfile {
   picture: string | null;
 }
 
-export function isGoogleOAuthConfigured(): boolean {
-  return Boolean(
+export class NeonDomainUntrustedError extends Error {
+  readonly code = "neon_domain_untrusted";
+
+  constructor(origin: string) {
+    super(`Neon Auth does not trust origin ${origin} yet.`);
+    this.name = "NeonDomainUntrustedError";
+  }
+}
+
+export function getNeonAuthBaseUrl(): string | null {
+  const raw = process.env.NEON_AUTH_BASE_URL?.trim();
+  if (!raw || !raw.startsWith("https://")) {
+    return null;
+  }
+  return raw.replace(/\/+$/, "");
+}
+
+export function getGoogleOAuthMode(): GoogleOAuthMode | null {
+  if (
     process.env.GOOGLE_CLIENT_ID?.trim() &&
-      process.env.GOOGLE_CLIENT_SECRET?.trim(),
-  );
+    process.env.GOOGLE_CLIENT_SECRET?.trim()
+  ) {
+    return "direct";
+  }
+  if (getNeonAuthBaseUrl()) {
+    return "neon";
+  }
+  return null;
+}
+
+export function isGoogleOAuthConfigured(): boolean {
+  return getGoogleOAuthMode() !== null;
+}
+
+export function getAppOrigin(request: Request): string {
+  const configured = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  if (configured) {
+    return configured;
+  }
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  if (forwardedHost) {
+    const proto = (request.headers.get("x-forwarded-proto") || "https")
+      .split(",")[0]
+      .trim();
+    const host = forwardedHost.split(",")[0].trim();
+    if (host) {
+      return `${proto}://${host}`;
+    }
+  }
+  return new URL(request.url).origin;
 }
 
 export function getGoogleCallbackUrl(request: Request): string {
-  const configured = process.env.APP_URL?.trim().replace(/\/+$/, "");
-  const origin = configured || new URL(request.url).origin;
-  return `${origin}/api/auth/google/callback`;
+  return `${getAppOrigin(request)}/api/auth/google/callback`;
 }
 
 export function isAllowedMobileRedirect(uri: string): boolean {
@@ -33,6 +78,54 @@ export function isAllowedMobileRedirect(uri: string): boolean {
     return true;
   }
   return /^exp:\/\/[0-9a-zA-Z.:-]+\/--\/auth-callback$/.test(trimmed);
+}
+
+export function extractSetCookiePairs(headers: Headers): string {
+  const rawEntries: string[] = [];
+  if (typeof headers.getSetCookie === "function") {
+    rawEntries.push(...headers.getSetCookie());
+  }
+  if (rawEntries.length === 0) {
+    const combined = headers.get("set-cookie");
+    if (combined) {
+      rawEntries.push(combined);
+    }
+  }
+
+  const seen = new Set<string>();
+  const pairs: string[] = [];
+  for (const raw of rawEntries) {
+    for (const entry of raw.split(/,\s*(?=[^;,\s]+=)/)) {
+      const pair = entry.split(";")[0]?.trim();
+      if (!pair || !pair.includes("=") || seen.has(pair)) {
+        continue;
+      }
+      seen.add(pair);
+      pairs.push(pair);
+    }
+  }
+  return pairs.join("; ");
+}
+
+export function readCookieValue(
+  cookieHeader: string | null,
+  name: string,
+): string | null {
+  if (!cookieHeader) {
+    return null;
+  }
+  for (const part of cookieHeader.split(";")) {
+    const trimmed = part.trim();
+    const eqIndex = trimmed.indexOf("=");
+    if (eqIndex <= 0) {
+      continue;
+    }
+    const key = trimmed.slice(0, eqIndex).trim();
+    if (key === name) {
+      return trimmed.slice(eqIndex + 1);
+    }
+  }
+  return null;
 }
 
 export function buildGoogleAuthUrl(params: {
@@ -48,6 +141,93 @@ export function buildGoogleAuthUrl(params: {
   url.searchParams.set("prompt", "select_account");
   url.searchParams.set("state", params.state);
   return url.toString();
+}
+
+export async function startNeonGoogleOAuth(params: {
+  baseUrl: string;
+  origin: string;
+  callbackUrl: string;
+}): Promise<{ url: string; challengeCookieHeader: string }> {
+  const res = await fetch(`${params.baseUrl}/sign-in/social`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: params.origin,
+    },
+    body: JSON.stringify({
+      provider: "google",
+      callbackURL: params.callbackUrl,
+      disableRedirect: true,
+    }),
+  });
+
+  if (res.status === 403) {
+    throw new NeonDomainUntrustedError(params.origin);
+  }
+  if (!res.ok) {
+    throw new Error("Could not start Google sign-in via Neon Auth.");
+  }
+
+  const data = (await res.json().catch(() => null)) as { url?: unknown } | null;
+  const url = typeof data?.url === "string" ? data.url.trim() : "";
+  if (!url.startsWith("https://")) {
+    throw new Error("Missing Google sign-in redirect URL from Neon Auth.");
+  }
+
+  const challengeCookieHeader = extractSetCookiePairs(res.headers);
+  if (!challengeCookieHeader) {
+    throw new Error("Missing Neon Auth challenge cookie.");
+  }
+
+  return { url, challengeCookieHeader };
+}
+
+export async function exchangeNeonAuthVerifier(params: {
+  baseUrl: string;
+  origin: string;
+  verifier: string;
+  challengeCookieHeader: string;
+}): Promise<GoogleProfile> {
+  const sessionUrl = `${params.baseUrl}/get-session?neon_auth_session_verifier=${encodeURIComponent(params.verifier)}`;
+  const res = await fetch(sessionUrl, {
+    method: "GET",
+    headers: {
+      Origin: params.origin,
+      Cookie: params.challengeCookieHeader,
+      "X-Force-Fetch": "true",
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error("Could not verify Neon Auth Google sign-in.");
+  }
+
+  const body = (await res.json().catch(() => null)) as {
+    user?: {
+      id?: string;
+      email?: string;
+      name?: string;
+      image?: string | null;
+      emailVerified?: boolean;
+    };
+  } | null;
+
+  const user = body?.user;
+  if (!user?.id || !user.email || user.emailVerified !== true) {
+    throw new Error("Google account must have a verified email.");
+  }
+
+  const picture =
+    typeof user.image === "string" && user.image.trim()
+      ? user.image.trim()
+      : null;
+
+  return {
+    sub: `neon:${user.id}`,
+    email: normalizeEmail(user.email),
+    name: user.name?.trim() || user.email.split("@")[0] || "Home Member",
+    picture,
+  };
 }
 
 export async function exchangeGoogleCode(params: {

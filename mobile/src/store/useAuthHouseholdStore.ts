@@ -496,8 +496,32 @@ export function useAuthHouseholdStore(locale: Locale) {
       }
 
       const parsed = Linking.parse(result.url);
-      const errorParam = parsed.queryParams?.error;
+      const errorParam =
+        typeof parsed.queryParams?.error === "string"
+          ? parsed.queryParams.error
+          : "";
       if (errorParam) {
+        if (errorParam === "neon_domain_untrusted") {
+          throw new Error(
+            locale === "vi"
+              ? "Tên miền chưa được bật trong Neon Auth. Hãy thêm https://home-shelf-psi.vercel.app vào Trusted Domains trên Neon Console."
+              : "This site domain is not enabled in Neon Auth yet. Add https://home-shelf-psi.vercel.app to Trusted Domains in Neon Console.",
+          );
+        }
+        if (errorParam === "google_not_configured") {
+          throw new Error(
+            locale === "vi"
+              ? "Chưa cấu hình đăng nhập Google trên máy chủ."
+              : "Google sign-in is not configured on the server yet.",
+          );
+        }
+        if (errorParam === "google_cancelled") {
+          throw new Error(
+            locale === "vi"
+              ? "Bạn đã hủy đăng nhập Google."
+              : "Google sign-in was cancelled.",
+          );
+        }
         throw new Error(
           locale === "vi"
             ? "Đăng nhập Google chưa thành công."

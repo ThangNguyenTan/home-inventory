@@ -55,8 +55,14 @@ export function AuthScreen({ initialInviteCode = "", onSuccess }: AuthScreenProp
     if (authError === "google_not_configured") {
       setError(
         isVi
-          ? "Chưa cấu hình Google OAuth. Hãy thêm GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET trên Vercel."
-          : "Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel.",
+          ? "Chưa cấu hình đăng nhập Google. Hãy bật Neon Auth hoặc thêm GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET trên Vercel."
+          : "Google sign-in is not configured yet. Enable Neon Auth or add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel.",
+      );
+    } else if (authError === "neon_domain_untrusted") {
+      setError(
+        isVi
+          ? "Tên miền này chưa được bật trong Neon Auth. Hãy thêm https://home-shelf-psi.vercel.app vào Trusted Domains trên Neon Console rồi thử lại."
+          : "This site domain is not enabled in Neon Auth yet. Add https://home-shelf-psi.vercel.app to Trusted Domains in Neon Console, then try again.",
       );
     } else if (authError === "google_cancelled") {
       setError(isVi ? "Bạn đã hủy đăng nhập Google." : "Google sign-in was cancelled.");

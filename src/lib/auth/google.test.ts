@@ -1,11 +1,20 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LocalAppDatabase } from "@/lib/db/local-db";
 import { createStarterHouseholdData } from "@/lib/domain/stock";
 import { generateEntityId, hashPassword, hashToken, verifyPassword } from "./crypto";
-import { findOrCreateGoogleUser, isAllowedMobileRedirect } from "./google";
+import {
+  exchangeNeonAuthVerifier,
+  extractSetCookiePairs,
+  findOrCreateGoogleUser,
+  getGoogleOAuthMode,
+  isAllowedMobileRedirect,
+  NeonDomainUntrustedError,
+  readCookieValue,
+  startNeonGoogleOAuth,
+} from "./google";
 
 const tempDirs: string[] = [];
 
@@ -16,6 +25,8 @@ async function makeDb(): Promise<LocalAppDatabase> {
 }
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   await Promise.all(
     tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })),
   );
@@ -116,5 +127,152 @@ describe("Google OAuth helpers", () => {
     );
     expect(joined.activeHouseholdId).toBe("home-bob");
     expect(await db.getMemberRole("home-bob", joined.user.id)).toBe("member");
+  });
+
+  it("selects direct Google OAuth over Neon Auth and ignores provisioning placeholder", () => {
+    vi.stubEnv("GOOGLE_CLIENT_ID", "");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
+    vi.stubEnv("NEON_AUTH_BASE_URL", "provisioning");
+    expect(getGoogleOAuthMode()).toBeNull();
+
+    vi.stubEnv(
+      "NEON_AUTH_BASE_URL",
+      "https://example.neonauth.aws.neon.tech/neondb/auth/",
+    );
+    expect(getGoogleOAuthMode()).toBe("neon");
+
+    vi.stubEnv("GOOGLE_CLIENT_ID", "cid");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "csecret");
+    expect(getGoogleOAuthMode()).toBe("direct");
+  });
+
+  it("extracts Set-Cookie pairs safely including Expires commas and reads Cookie header", () => {
+    const headers = new Headers();
+    headers.set(
+      "set-cookie",
+      "a=1; Expires=Wed, 30 Dec 2026 00:00:00 GMT; HttpOnly, b=2=3; Path=/; Secure",
+    );
+    expect(extractSetCookiePairs(headers)).toBe("a=1; b=2=3");
+
+    expect(readCookieValue("foo=bar; hs_oauth_state=xyz123; a=1=2", "hs_oauth_state")).toBe(
+      "xyz123",
+    );
+    expect(readCookieValue("a=1=2", "a")).toBe("1=2");
+    expect(readCookieValue("foo=bar", "missing")).toBeNull();
+    expect(readCookieValue(null, "foo")).toBeNull();
+  });
+
+  it("starts Neon Auth Google OAuth and throws NeonDomainUntrustedError on 403", async () => {
+    const okHeaders = new Headers({
+      "Content-Type": "application/json",
+    });
+    okHeaders.append(
+      "set-cookie",
+      "__Secure-neon-auth.session_challenge=abc.def; Max-Age=600; HttpOnly",
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            url: "https://example.neonauth.aws.neon.tech/neondb/auth/sign-in/social/init?token=123",
+            redirect: false,
+          }),
+          { status: 200, headers: okHeaders },
+        ),
+      ),
+    );
+
+    const started = await startNeonGoogleOAuth({
+      baseUrl: "https://example.neonauth.aws.neon.tech/neondb/auth",
+      origin: "http://localhost:3000",
+      callbackUrl: "http://localhost:3000/api/auth/google/callback?state=s1",
+    });
+    expect(started.url).toContain("/sign-in/social/init?token=123");
+    expect(started.challengeCookieHeader).toContain(
+      "__Secure-neon-auth.session_challenge=abc.def",
+    );
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(new Response("", { status: 403 })),
+    );
+    await expect(
+      startNeonGoogleOAuth({
+        baseUrl: "https://example.neonauth.aws.neon.tech/neondb/auth",
+        origin: "https://home-shelf-psi.vercel.app",
+        callbackUrl: "https://home-shelf-psi.vercel.app/api/auth/google/callback?state=s1",
+      }),
+    ).rejects.toBeInstanceOf(NeonDomainUntrustedError);
+  });
+
+  it("exchanges Neon Auth verifier for verified GoogleProfile and rejects unverified or failed responses", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            user: {
+              id: "neon-u1",
+              email: "Alice@Example.com",
+              name: "Alice",
+              image: "https://example.com/pic.png",
+              emailVerified: true,
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+
+    const profile = await exchangeNeonAuthVerifier({
+      baseUrl: "https://example.neonauth.aws.neon.tech/neondb/auth",
+      origin: "http://localhost:3000",
+      verifier: "ver-123",
+      challengeCookieHeader: "__Secure-neon-auth.session_challenge=abc.def",
+    });
+    expect(profile).toEqual({
+      sub: "neon:neon-u1",
+      email: "alice@example.com",
+      name: "Alice",
+      picture: "https://example.com/pic.png",
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            user: {
+              id: "neon-u2",
+              email: "unverified@example.com",
+              emailVerified: false,
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+    await expect(
+      exchangeNeonAuthVerifier({
+        baseUrl: "https://example.neonauth.aws.neon.tech/neondb/auth",
+        origin: "http://localhost:3000",
+        verifier: "ver-2",
+        challengeCookieHeader: "c=1",
+      }),
+    ).rejects.toThrow(/verified email/i);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(new Response("", { status: 400 })),
+    );
+    await expect(
+      exchangeNeonAuthVerifier({
+        baseUrl: "https://example.neonauth.aws.neon.tech/neondb/auth",
+        origin: "http://localhost:3000",
+        verifier: "ver-3",
+        challengeCookieHeader: "c=1",
+      }),
+    ).rejects.toThrow(/Could not verify Neon Auth/i);
   });
 });
