@@ -10,18 +10,28 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { countItemsToBuy, needsBuying } from "../domain/stock";
+import {
+  countItemsToBuy,
+  matchesItemSearch,
+  needsBuying,
+} from "../domain/stock";
 import type { HouseholdItem } from "../domain/types";
 import { useLocale } from "../i18n/LocaleContext";
-import { formatMessage, getLocalizedRoomName } from "../i18n/translations";
+import {
+  formatMessage,
+  getLocalizedItemName,
+  getLocalizedRoomName,
+} from "../i18n/translations";
 import { useAuthHouseholdStore } from "../store/useAuthHouseholdStore";
 import { useTheme } from "../theme/ThemeContext";
 import { RADIUS, type ThemeColors } from "../theme/tokens";
 import { AuthScreen } from "../components/AuthScreen";
 import {
   BasketNavIcon,
+  CloseIcon,
   HomeNavIcon,
   PlusIcon,
+  SearchIcon,
   ShareIcon,
   SlidersIcon,
 } from "../components/HouseholdIcons";
@@ -47,6 +57,7 @@ export function HomeShelfApp() {
 
   const [tab, setTab] = useState<TabId>("home");
   const [selectedRoom, setSelectedRoom] = useState<string>(FILTER_ALL);
+  const [searchQuery, setSearchQuery] = useState("");
   const [organizeMode, setOrganizeMode] = useState(false);
   const [peopleOpen, setPeopleOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -71,10 +82,22 @@ export function HomeShelfApp() {
   const visibleItems = useMemo(() => {
     if (!store.data) return [];
     const sorted = [...store.data.items].sort((a, b) => a.order - b.order);
-    if (selectedRoom === FILTER_ALL) return sorted;
-    if (selectedRoom === FILTER_BUY) return sorted.filter(needsBuying);
-    return sorted.filter((item) => item.roomId === selectedRoom);
-  }, [selectedRoom, store.data]);
+    const byRoom =
+      selectedRoom === FILTER_ALL
+        ? sorted
+        : selectedRoom === FILTER_BUY
+          ? sorted.filter(needsBuying)
+          : sorted.filter((item) => item.roomId === selectedRoom);
+    if (!searchQuery.trim()) return byRoom;
+    return byRoom.filter((item) =>
+      matchesItemSearch(
+        item,
+        searchQuery,
+        getLocalizedItemName(item, locale),
+        roomNames[item.roomId] ?? "",
+      ),
+    );
+  }, [locale, roomNames, searchQuery, selectedRoom, store.data]);
 
   if (store.hydrating) {
     return (
@@ -245,6 +268,29 @@ export function HomeShelfApp() {
           ))}
         </ScrollView>
       ) : null}
+      {data.items.length >= 10 ? (
+        <View style={styles.searchWrap}>
+          <SearchIcon size={16} color={colors.inkMuted} />
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder={t.searchPlaceholder}
+            placeholderTextColor={colors.inkMuted}
+            style={styles.searchInput}
+            returnKeyType="search"
+          />
+          {searchQuery ? (
+            <Pressable
+              onPress={() => setSearchQuery("")}
+              accessibilityRole="button"
+              accessibilityLabel={t.clearSearchAria}
+              style={styles.searchClearBtn}
+            >
+              <CloseIcon size={15} color={colors.inkMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 
@@ -345,12 +391,17 @@ export function HomeShelfApp() {
               <View style={styles.emptyCard}>
                 <Text style={styles.emptyTitle}>{t.nothingHereTitle}</Text>
                 <Text style={styles.emptyBody}>
-                  {selectedRoom === FILTER_BUY
-                    ? t.nothingHereBuy
-                    : t.nothingHereRoom}
+                  {searchQuery.trim()
+                    ? t.noSearchMatches
+                    : selectedRoom === FILTER_BUY
+                      ? t.nothingHereBuy
+                      : t.nothingHereRoom}
                 </Text>
                 <Pressable
-                  onPress={() => setSelectedRoom(FILTER_ALL)}
+                  onPress={() => {
+                    setSearchQuery("");
+                    setSelectedRoom(FILTER_ALL);
+                  }}
                   style={styles.emptySecondaryBtn}
                 >
                   <Text style={styles.emptySecondaryText}>{t.showAllItems}</Text>
@@ -378,8 +429,10 @@ export function HomeShelfApp() {
         <ToBuyView
           items={data.items}
           roomNames={roomNames}
+          homeName={data.name}
           bottomPadding={bottomBarHeight + 24}
           onMarkBought={store.markBought}
+          onMarkManyBought={store.markManyBought}
           onGoHome={() => setTab("home")}
         />
       )}
@@ -773,5 +826,29 @@ function createStyles(colors: ThemeColors) {
     justifyContent: "center",
   },
   tabBadgeText: { color: colors.white, fontSize: 12, fontWeight: "700" },
+  searchWrap: {
+    marginTop: 10,
+    minHeight: 44,
+    borderRadius: RADIUS.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: colors.ink,
+    paddingVertical: 8,
+  },
+  searchClearBtn: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   });
 }

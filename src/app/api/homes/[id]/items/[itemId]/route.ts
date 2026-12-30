@@ -45,6 +45,18 @@ export async function PATCH(request: Request, context: RouteContext) {
         : updates.photoDataUrl !== undefined
           ? updates.photoDataUrl
           : current.photoDataUrl;
+    const nextBuyNote =
+      updates.buyNote === null
+        ? undefined
+        : updates.buyNote !== undefined
+          ? updates.buyNote.trim() || undefined
+          : current.buyNote;
+    const nextShopTag =
+      updates.shopTag === null
+        ? undefined
+        : updates.shopTag !== undefined
+          ? updates.shopTag
+          : current.shopTag;
 
     const nextItems = [...household.items];
     nextItems[idx] = {
@@ -60,6 +72,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       ...(updates.levelStatus !== undefined ? { levelStatus: updates.levelStatus } : {}),
       ...(updates.order !== undefined ? { order: updates.order } : {}),
       photoDataUrl: nextPhoto,
+      buyNote: nextBuyNote,
+      shopTag: nextShopTag,
+      updatedByName: user.displayName,
       updatedAt: new Date().toISOString(),
     };
 

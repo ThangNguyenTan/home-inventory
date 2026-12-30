@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { getItemStatus } from "../domain/stock";
+import { formatRelativeTime, getItemStatus } from "../domain/stock";
 import type { HouseholdItem, StockStatus } from "../domain/types";
 import { useLocale } from "../i18n/LocaleContext";
 import {
@@ -105,6 +105,11 @@ export const ItemCard = React.memo(function ItemCard({
             {showRoom ? (
               <Text style={styles.roomText} numberOfLines={1}>
                 {roomName}
+              </Text>
+            ) : null}
+            {item.updatedByName ? (
+              <Text style={styles.updatedByText} numberOfLines={1}>
+                {item.updatedByName} · {formatRelativeTime(item.updatedAt, locale)}
               </Text>
             ) : null}
           </View>
@@ -268,6 +273,11 @@ function createStyles(colors: ThemeColors) {
     },
     roomText: {
       fontSize: 12,
+      fontWeight: "500",
+      color: colors.inkMuted,
+    },
+    updatedByText: {
+      fontSize: 11,
       fontWeight: "500",
       color: colors.inkMuted,
     },

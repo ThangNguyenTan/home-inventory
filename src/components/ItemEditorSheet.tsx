@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { compressImageToDataUrl } from "@/lib/client/imageCompress";
 import {
   ICON_IDS,
+  SHOP_TAGS,
   type CreateItemInput,
   type HouseholdItem,
   type IconId,
   type Room,
+  type ShopTag,
   type StockStatus,
   type TrackingMode,
   type UpdateItemInput,
@@ -19,6 +21,7 @@ import {
   getLocalizedRoomName,
   getLocalizedStatusLabel,
   ICON_LABELS_BY_LOCALE,
+  SHOP_TAG_LABELS_BY_LOCALE,
 } from "@/lib/i18n/translations";
 import {
   CameraIcon,
@@ -53,11 +56,14 @@ export function ItemEditorSheet({
 }: ItemEditorSheetProps) {
   const { locale, t } = useLocale();
   const iconLabels = ICON_LABELS_BY_LOCALE[locale];
+  const shopLabels = SHOP_TAG_LABELS_BY_LOCALE[locale];
 
   const [name, setName] = useState("");
   const [roomId, setRoomId] = useState(defaultRoomId);
   const [icon, setIcon] = useState<IconId>("toothpaste");
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
+  const [buyNote, setBuyNote] = useState("");
+  const [shopTag, setShopTag] = useState<ShopTag | null>(null);
   const [trackingMode, setTrackingMode] = useState<TrackingMode>("count");
   const [quantity, setQuantity] = useState(2);
   const [unitLabel, setUnitLabel] = useState("pack");
@@ -80,6 +86,8 @@ export function ItemEditorSheet({
       setRoomId(editingItem.roomId);
       setIcon(editingItem.icon);
       setPhotoDataUrl(editingItem.photoDataUrl);
+      setBuyNote(editingItem.buyNote ?? "");
+      setShopTag(editingItem.shopTag ?? null);
       setTrackingMode(editingItem.trackingMode);
       setQuantity(editingItem.quantity);
       setUnitLabel(editingItem.unitLabel);
@@ -91,6 +99,8 @@ export function ItemEditorSheet({
       setRoomId(defaultRoomId || rooms[0]?.id || "bathroom");
       setIcon("toothpaste");
       setPhotoDataUrl(undefined);
+      setBuyNote("");
+      setShopTag(null);
       setTrackingMode("count");
       setQuantity(2);
       setUnitLabel(locale === "vi" ? "gói" : "pack");
@@ -169,6 +179,8 @@ export function ItemEditorSheet({
           roomId,
           icon,
           photoDataUrl: photoDataUrl ?? null,
+          buyNote: buyNote.trim() || null,
+          shopTag: shopTag ?? null,
           trackingMode,
           quantity,
           unitLabel: unitLabel.trim() || defaultUnit,
@@ -182,6 +194,8 @@ export function ItemEditorSheet({
           roomId,
           icon,
           photoDataUrl,
+          buyNote: buyNote.trim() || undefined,
+          shopTag: shopTag ?? undefined,
           trackingMode,
           quantity,
           unitLabel: unitLabel.trim() || defaultUnit,
@@ -512,6 +526,61 @@ export function ItemEditorSheet({
                 ))}
               </div>
             )}
+          </div>
+
+          <div className="space-y-3 pt-1">
+            <div>
+              <label
+                htmlFor="item-buy-note"
+                className="block text-xs font-semibold text-ink-muted mb-1"
+              >
+                {t.buyNoteLabel}
+              </label>
+              <input
+                id="item-buy-note"
+                type="text"
+                maxLength={80}
+                value={buyNote}
+                onChange={(e) => setBuyNote(e.target.value)}
+                placeholder={t.buyNotePlaceholder}
+                className="w-full min-h-11 rounded-xl bg-canvas border border-border px-3.5 text-sm text-ink"
+              />
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-ink-muted mb-1.5">
+                {t.shopTagLabel}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShopTag(null)}
+                  aria-pressed={shopTag === null}
+                  className={`min-h-10 px-3 rounded-full border text-xs font-semibold ${
+                    shopTag === null
+                      ? "bg-ink text-ink-inverse border-ink"
+                      : "bg-card text-ink-muted border-border"
+                  }`}
+                >
+                  {t.shopTagAny}
+                </button>
+                {SHOP_TAGS.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setShopTag(tag)}
+                    aria-pressed={shopTag === tag}
+                    className={`min-h-10 px-3 rounded-full border text-xs font-semibold ${
+                      shopTag === tag
+                        ? "bg-ink text-ink-inverse border-ink"
+                        : "bg-card text-ink-muted border-border"
+                    }`}
+                  >
+                    {shopLabels[tag]}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="pt-2 space-y-2.5">

@@ -44,6 +44,8 @@ export async function POST(request: Request, context: RouteContext) {
       roomId: resolvedRoomId,
       icon: parsed.data.icon,
       photoDataUrl: parsed.data.photoDataUrl,
+      ...(parsed.data.buyNote?.trim() ? { buyNote: parsed.data.buyNote.trim() } : {}),
+      ...(parsed.data.shopTag ? { shopTag: parsed.data.shopTag } : {}),
       trackingMode: parsed.data.trackingMode,
       quantity: parsed.data.quantity ?? 1,
       unitLabel: parsed.data.unitLabel ?? "pack",

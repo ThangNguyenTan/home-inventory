@@ -79,3 +79,9 @@
 - [x] Add `ThemeToggle`, `SunIcon`/`MoonIcon`, and EN/VI labels across Web and Mobile top bars
 - [x] Migrate all Web and Mobile components to dynamic theme tokens (`inkInverse`, `scrim`, `iconTile`, `toastBg`/`toastInk`, white QR containers)
 - [x] Verify `npm run check`, mobile `typecheck`, live Vercel HTML/CSS probe, and rebuilt signed Android APK (`22.28 MB`, verified v2)
+
+### M11: Customer Shopping & Daily UX Upgrades (Web & Mobile)
+- [x] Extend domain types, pure helpers (`formatRelativeTime`, `matchesItemSearch`, `formatShoppingListText`), and validation schemas
+- [x] Add atomic `POST /api/homes/[id]/items/batch` endpoint and persist `buyNote`, `shopTag`, and `updatedByName`
+- [x] Implement in-cart check-off + `Finish Shopping` batch restock, multi-item `Undo`, `Send List`, optional notes/store tags, conditional search (`>= 10` items), and calm attribution across Web & Mobile
+- [x] Verify `npm run check` (`32/32`), mobile `typecheck`, live Neon batch smoke test, Vercel prod deploy, and signed Android APK (`22.30 MB`, verified v2)

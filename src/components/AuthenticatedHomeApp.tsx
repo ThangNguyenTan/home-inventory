@@ -1,16 +1,22 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { countItemsToBuy, needsBuying } from "@/lib/domain/stock";
+import {
+  countItemsToBuy,
+  matchesItemSearch,
+  needsBuying,
+} from "@/lib/domain/stock";
 import type { HouseholdItem } from "@/lib/domain/types";
 import { useAuthHome } from "@/lib/client/useAuthHome";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { formatMessage, getLocalizedRoomName } from "@/lib/i18n/translations";
+import { formatMessage, getLocalizedItemName, getLocalizedRoomName } from "@/lib/i18n/translations";
 import { AuthScreen } from "./AuthScreen";
 import {
   BasketNavIcon,
+  CloseIcon,
   HomeNavIcon,
   PlusIcon,
+  SearchIcon,
   ShareIcon,
   SlidersIcon,
 } from "./icons/HouseholdIcons";
@@ -37,6 +43,7 @@ export function AuthenticatedHomeApp({
 
   const [tab, setTab] = useState<TabId>("home");
   const [selectedRoom, setSelectedRoom] = useState<string>(FILTER_ALL);
+  const [searchQuery, setSearchQuery] = useState("");
   const [organizeMode, setOrganizeMode] = useState(false);
   const [peopleOpen, setPeopleOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -63,10 +70,22 @@ export function AuthenticatedHomeApp({
   const visibleItems = useMemo(() => {
     if (!app.data) return [];
     const sorted = [...app.data.items].sort((a, b) => a.order - b.order);
-    if (selectedRoom === FILTER_ALL) return sorted;
-    if (selectedRoom === FILTER_BUY) return sorted.filter(needsBuying);
-    return sorted.filter((item) => item.roomId === selectedRoom);
-  }, [app.data, selectedRoom]);
+    const byRoom =
+      selectedRoom === FILTER_ALL
+        ? sorted
+        : selectedRoom === FILTER_BUY
+          ? sorted.filter(needsBuying)
+          : sorted.filter((item) => item.roomId === selectedRoom);
+    if (!searchQuery.trim()) return byRoom;
+    return byRoom.filter((item) =>
+      matchesItemSearch(
+        item,
+        searchQuery,
+        getLocalizedItemName(item, locale),
+        roomNames[item.roomId] ?? "",
+      ),
+    );
+  }, [app.data, locale, roomNames, searchQuery, selectedRoom]);
 
   if (app.checkingAuth) {
     return (
@@ -334,6 +353,29 @@ export function AuthenticatedHomeApp({
                 </div>
               )}
 
+              {data.items.length >= 10 && (
+                <div className="mb-3 relative flex items-center">
+                  <SearchIcon className="w-4 h-4 text-ink-muted absolute left-3.5 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.searchPlaceholder}
+                    className="w-full min-h-11 rounded-xl bg-card border border-border pl-10 pr-10 text-sm text-ink"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label={t.clearSearchAria}
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink absolute right-1"
+                    >
+                      <CloseIcon className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              )}
+
               {data.items.length === 0 ? (
                 <section className="py-12 px-6 text-center rounded-2xl bg-card border border-border">
                   <h2 className="font-display text-2xl font-semibold text-ink">{t.emptyShelfTitle}</h2>
@@ -364,13 +406,18 @@ export function AuthenticatedHomeApp({
                     {t.nothingHereTitle}
                   </h2>
                   <p className="mt-2 text-sm text-ink-muted">
-                    {selectedRoom === FILTER_BUY
-                      ? t.nothingHereBuy
-                      : t.nothingHereRoom}
+                    {searchQuery.trim()
+                      ? t.noSearchMatches
+                      : selectedRoom === FILTER_BUY
+                        ? t.nothingHereBuy
+                        : t.nothingHereRoom}
                   </p>
                   <button
                     type="button"
-                    onClick={() => setSelectedRoom(FILTER_ALL)}
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSelectedRoom(FILTER_ALL);
+                    }}
                     className="mt-4 min-h-11 px-5 rounded-xl bg-canvas border border-border text-ink font-semibold text-sm hover:bg-accent-soft"
                   >
                     {t.showAllItems}
@@ -401,7 +448,9 @@ export function AuthenticatedHomeApp({
             <ToBuyView
               items={data.items}
               roomNames={roomNames}
+              homeName={data.name}
               onMarkBought={app.markBought}
+              onMarkManyBought={app.markManyBought}
               onGoHome={() => setTab("home")}
             />
           )}

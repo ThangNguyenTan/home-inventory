@@ -29,12 +29,24 @@ export interface Room {
   order: number;
 }
 
+export const SHOP_TAGS = [
+  "supermarket",
+  "pharmacy",
+  "online",
+  "market",
+] as const;
+
+export type ShopTag = (typeof SHOP_TAGS)[number];
+
 export interface HouseholdItem {
   id: string;
   name: string;
   roomId: string;
   icon: IconId;
   photoDataUrl?: string;
+  buyNote?: string;
+  shopTag?: ShopTag;
+  updatedByName?: string;
   trackingMode: TrackingMode;
   quantity: number;
   unitLabel: string;
@@ -59,6 +71,8 @@ export interface CreateItemInput {
   roomId: string;
   icon: IconId;
   photoDataUrl?: string;
+  buyNote?: string;
+  shopTag?: ShopTag;
   trackingMode: TrackingMode;
   quantity?: number;
   unitLabel?: string;
@@ -72,6 +86,8 @@ export interface UpdateItemInput {
   roomId?: string;
   icon?: IconId;
   photoDataUrl?: string | null;
+  buyNote?: string | null;
+  shopTag?: ShopTag | null;
   trackingMode?: TrackingMode;
   quantity?: number;
   unitLabel?: string;

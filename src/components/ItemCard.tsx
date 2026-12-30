@@ -1,6 +1,6 @@
 "use client";
 
-import { getItemStatus } from "@/lib/domain/stock";
+import { formatRelativeTime, getItemStatus } from "@/lib/domain/stock";
 import type { HouseholdItem, StockStatus } from "@/lib/domain/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import {
@@ -101,6 +101,11 @@ export function ItemCard({
             {showRoom && (
               <span className="text-xs font-medium text-ink-muted">
                 {roomName}
+              </span>
+            )}
+            {item.updatedByName && (
+              <span className="text-[11px] font-medium text-ink-muted">
+                {item.updatedByName} · {formatRelativeTime(item.updatedAt, locale)}
               </span>
             )}
           </div>

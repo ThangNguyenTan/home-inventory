@@ -36,6 +36,7 @@ export interface ToastState {
   message: string;
   itemId: string;
   previousItem: HouseholdItem;
+  previousItems?: HouseholdItem[];
   canBumpPlusOne: boolean;
 }
 
@@ -381,10 +382,64 @@ export function useHousehold(token: string, locale: Locale = "en") {
     ],
   );
 
+  const markManyBought = useCallback(
+    (items: HouseholdItem[]) => {
+      if (items.length === 0) return;
+      const updates = items.map((item) => {
+        const next = markItemBought(item);
+        const patch: UpdateItemInput =
+          item.trackingMode === "level"
+            ? { levelStatus: "plenty" }
+            : { quantity: next.quantity };
+        return { item, next, patch };
+      });
+      const nextMap = new Map(updates.map((u) => [u.item.id, u.next]));
+      setData((prev) => {
+        if (!prev) return prev;
+        const nextData: HouseholdData = {
+          ...prev,
+          items: prev.items.map((it) => nextMap.get(it.id) ?? it),
+          updatedAt: new Date().toISOString(),
+        };
+        writeCache(nextData);
+        return nextData;
+      });
+      void Promise.all(
+        updates.map((u) => sendItemPatch(u.item.id, u.patch, u.next)),
+      );
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setToast({
+        id: Date.now(),
+        message: formatMessage(t.toastRestockedMany, { count: items.length }),
+        itemId: items[0].id,
+        previousItem: items[0],
+        previousItems: items,
+        canBumpPlusOne: false,
+      });
+      toastTimerRef.current = window.setTimeout(() => setToast(null), 5000);
+    },
+    [sendItemPatch, t.toastRestockedMany],
+  );
+
   const undoLast = useCallback(() => {
     if (!toast) return;
+    const prevItems = toast.previousItems;
     const prev = toast.previousItem;
     dismissToast();
+    if (prevItems && prevItems.length > 0) {
+      void Promise.all(
+        prevItems.map((it) => {
+          const patch: UpdateItemInput =
+            it.trackingMode === "level"
+              ? { levelStatus: it.levelStatus }
+              : { quantity: it.quantity };
+          return sendItemPatch(it.id, patch, it);
+        }),
+      );
+      return;
+    }
     const patch: UpdateItemInput =
       prev.trackingMode === "level"
         ? { levelStatus: prev.levelStatus }
@@ -529,6 +584,7 @@ export function useHousehold(token: string, locale: Locale = "en") {
     stepUp,
     updateLevel,
     markBought,
+    markManyBought,
     undoLast,
     bumpToastPlusOne,
     addItem,

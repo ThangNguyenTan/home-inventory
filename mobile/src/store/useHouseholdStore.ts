@@ -43,6 +43,7 @@ export interface ToastState {
   message: string;
   itemId: string;
   previousItem: HouseholdItem;
+  previousItems?: HouseholdItem[];
   canBumpPlusOne: boolean;
 }
 

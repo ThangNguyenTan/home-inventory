@@ -4,10 +4,13 @@ import {
   createStarterHouseholdData,
   decrementItem,
   formatQuantityLabel,
+  formatRelativeTime,
+  formatShoppingListText,
   getBuyListGroups,
   getItemStatus,
   incrementItem,
   markItemBought,
+  matchesItemSearch,
   setItemLevel,
 } from "./stock";
 import type { HouseholdItem } from "./types";
@@ -113,5 +116,58 @@ describe("domain stock rules", () => {
     const blank = createStarterHouseholdData("blank12345", false);
     expect(blank.rooms.length).toBe(4);
     expect(blank.items.length).toBe(0);
+  });
+
+  it("formats relative timestamps in EN and VI", () => {
+    const base = Date.parse("2026-12-30T12:00:00.000Z");
+    expect(formatRelativeTime("2026-12-30T11:59:30.000Z", "en", base)).toBe("just now");
+    expect(formatRelativeTime("2026-12-30T11:59:30.000Z", "vi", base)).toBe("vừa xong");
+    expect(formatRelativeTime("2026-12-30T11:55:00.000Z", "en", base)).toBe("5m ago");
+    expect(formatRelativeTime("2026-12-30T11:55:00.000Z", "vi", base)).toBe("5 phút trước");
+    expect(formatRelativeTime("2026-12-30T09:00:00.000Z", "en", base)).toBe("3h ago");
+    expect(formatRelativeTime("2026-12-28T12:00:00.000Z", "vi", base)).toBe("2 ngày trước");
+    expect(formatRelativeTime("invalid", "en", base)).toBe("");
+  });
+
+  it("matches search across Vietnamese diacritics, room names, and buying notes", () => {
+    const item = makeItem({
+      name: "Toothpaste",
+      buyNote: "Colgate Total 150g bạc hà",
+    });
+    expect(matchesItemSearch(item, "kem danh rang", "Kem đánh răng", "Phòng tắm")).toBe(true);
+    expect(matchesItemSearch(item, "bac ha", "Kem đánh răng", "Phòng tắm")).toBe(true);
+    expect(matchesItemSearch(item, "phong tam", "Kem đánh răng", "Phòng tắm")).toBe(true);
+    expect(matchesItemSearch(item, "shampoo", "Kem đánh răng", "Phòng tắm")).toBe(false);
+    expect(matchesItemSearch(item, "   ", "Kem đánh răng", "Phòng tắm")).toBe(true);
+  });
+
+  it("formats plain-text shopping list with notes, store tags, and zero em dashes", () => {
+    const outItem = makeItem({
+      id: "o1",
+      name: "Toothbrushes",
+      quantity: 0,
+      buyNote: "Soft bristle",
+      shopTag: "pharmacy",
+    });
+    const lowItem = makeItem({
+      id: "l1",
+      name: "Tissues",
+      quantity: 1,
+      shopTag: "supermarket",
+    });
+    const text = formatShoppingListText({
+      title: "Our Home (To Buy)",
+      outHeading: "Out Now (1)",
+      lowHeading: "Almost Out (1)",
+      outItems: [outItem],
+      lowItems: [lowItem],
+      getName: (i) => i.name,
+      getDetail: (i) => `${i.quantity} left`,
+      getShopLabel: (tag) => (tag === "pharmacy" ? "Pharmacy" : "Supermarket"),
+    });
+    expect(text).toContain("Our Home (To Buy)");
+    expect(text).toContain("- Toothbrushes, 0 left, Soft bristle, Pharmacy");
+    expect(text).toContain("- Tissues, 1 left, Supermarket");
+    expect(text).not.toContain("—");
   });
 });

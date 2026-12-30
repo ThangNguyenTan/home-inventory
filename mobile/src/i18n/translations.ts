@@ -1,4 +1,4 @@
-import type { HouseholdItem, IconId, StockStatus } from "../domain/types";
+import type { HouseholdItem, IconId, ShopTag, StockStatus } from "../domain/types";
 
 export type Locale = "en" | "vi";
 
@@ -114,6 +114,19 @@ export interface Messages {
   toastLevelSet: string;
   toastRestockedLevel: string;
   toastRestockedCount: string;
+  toastRestockedMany: string;
+  searchPlaceholder: string;
+  clearSearchAria: string;
+  noSearchMatches: string;
+  buyNoteLabel: string;
+  buyNotePlaceholder: string;
+  shopTagLabel: string;
+  shopTagAny: string;
+  allStores: string;
+  sendList: string;
+  listCopied: string;
+  inCartAria: string;
+  finishShopping: string;
   resetAppButton: string;
 }
 
@@ -236,6 +249,19 @@ export const MESSAGES: Record<Locale, Messages> = {
     toastLevelSet: "{name}: {status}",
     toastRestockedLevel: "Restocked {name} to Plenty",
     toastRestockedCount: "Restocked {name} ({count} now)",
+    toastRestockedMany: "Restocked {count} items",
+    searchPlaceholder: "Search items or notes...",
+    clearSearchAria: "Clear search",
+    noSearchMatches: "No items match your search.",
+    buyNoteLabel: "Buying note (optional)",
+    buyNotePlaceholder: "Brand, size, or scent...",
+    shopTagLabel: "Where to buy (optional)",
+    shopTagAny: "Any store",
+    allStores: "All stores",
+    sendList: "Send List",
+    listCopied: "List Copied",
+    inCartAria: "Toggle {name} in cart",
+    finishShopping: "Finish Shopping ({count} in cart)",
     resetAppButton: "Start over with a new list",
   },
   vi: {
@@ -356,7 +382,35 @@ export const MESSAGES: Record<Locale, Messages> = {
     toastLevelSet: "{name}: {status}",
     toastRestockedLevel: "Đã mua {name}, giờ còn nhiều",
     toastRestockedCount: "Đã mua {name} (giờ còn {count})",
+    toastRestockedMany: "Đã bổ sung {count} món",
+    searchPlaceholder: "Tìm món đồ hoặc ghi chú...",
+    clearSearchAria: "Xóa tìm kiếm",
+    noSearchMatches: "Không tìm thấy món phù hợp.",
+    buyNoteLabel: "Ghi chú mua (tùy chọn)",
+    buyNotePlaceholder: "Ví dụ: Colgate 150g, không mùi...",
+    shopTagLabel: "Nơi mua (tùy chọn)",
+    shopTagAny: "Bất kỳ",
+    allStores: "Tất cả nơi mua",
+    sendList: "Gửi danh sách",
+    listCopied: "Đã chép danh sách",
+    inCartAria: "Đánh dấu {name} đã bỏ giỏ",
+    finishShopping: "Xong mua sắm ({count} trong giỏ)",
     resetAppButton: "Tạo lại danh sách mới",
+  },
+};
+
+export const SHOP_TAG_LABELS_BY_LOCALE: Record<Locale, Record<ShopTag, string>> = {
+  en: {
+    supermarket: "Supermarket",
+    pharmacy: "Pharmacy",
+    online: "Online",
+    market: "Local Market",
+  },
+  vi: {
+    supermarket: "Siêu thị",
+    pharmacy: "Nhà thuốc",
+    online: "Đặt online",
+    market: "Chợ",
   },
 };
 

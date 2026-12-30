@@ -295,3 +295,12 @@ export function MoonIcon({ size = 17, color = "#231F1C" }: IconSizeProps) {
     </Svg>
   );
 }
+
+export function SearchIcon({ size = 17, color = "#231F1C" }: IconSizeProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={11} cy={11} r={6.5} stroke={color} strokeWidth={2} />
+      <Path d="m16 16 4.2 4.2" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}

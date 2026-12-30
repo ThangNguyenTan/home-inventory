@@ -293,12 +293,16 @@ export function useAuthHome(locale: Locale) {
     async (itemId: string, patch: UpdateItemInput, nextLocal: HouseholdItem) => {
       const homeId = activeIdRef.current;
       if (!homeId) return;
+      const stamped: HouseholdItem = {
+        ...nextLocal,
+        ...(user?.displayName ? { updatedByName: user.displayName } : {}),
+      };
       setData((prev) => {
         if (!prev) return prev;
         const next: HouseholdData = {
           ...prev,
-          items: prev.items.map((item) => (item.id === itemId ? nextLocal : item)),
-          updatedAt: nextLocal.updatedAt,
+          items: prev.items.map((item) => (item.id === itemId ? stamped : item)),
+          updatedAt: stamped.updatedAt,
         };
         writeCache(homeId, next);
         return next;
@@ -326,7 +330,67 @@ export function useAuthHome(locale: Locale) {
         setIsOffline(true);
       }
     },
-    [],
+    [user?.displayName],
+  );
+
+  const sendBatchPatches = useCallback(
+    async (
+      entries: Array<{
+        itemId: string;
+        patch: UpdateItemInput;
+        nextLocal: HouseholdItem;
+      }>,
+    ) => {
+      const homeId = activeIdRef.current;
+      if (!homeId || entries.length === 0) return;
+      const nextMap = new Map(
+        entries.map((entry) => [
+          entry.itemId,
+          {
+            ...entry.nextLocal,
+            ...(user?.displayName ? { updatedByName: user.displayName } : {}),
+          },
+        ]),
+      );
+      setData((prev) => {
+        if (!prev) return prev;
+        const nextData: HouseholdData = {
+          ...prev,
+          items: prev.items.map((it) => nextMap.get(it.id) ?? it),
+          updatedAt: new Date().toISOString(),
+        };
+        writeCache(homeId, nextData);
+        return nextData;
+      });
+      try {
+        const res = await fetch(
+          `/api/homes/${encodeURIComponent(homeId)}/items/batch`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              updates: entries.map((e) => ({ itemId: e.itemId, patch: e.patch })),
+            }),
+          },
+        );
+        if (!res.ok) throw new Error("Batch save failed");
+        const saved = (await res.json()) as HouseholdData;
+        setIsOffline(false);
+        if (readQueue(homeId).length === 0) {
+          setData(saved);
+          writeCache(homeId, saved);
+        }
+      } catch {
+        const q = [
+          ...readQueue(homeId),
+          ...entries.map((e) => ({ itemId: e.itemId, patch: e.patch })),
+        ];
+        writeQueue(homeId, q);
+        setPendingCount(q.length);
+        setIsOffline(true);
+      }
+    },
+    [user?.displayName],
   );
 
   const stepDown = useCallback(
@@ -397,16 +461,54 @@ export function useAuthHome(locale: Locale) {
     [locale, sendItemPatch, showToast, t.toastRestockedCount, t.toastRestockedLevel],
   );
 
+  const markManyBought = useCallback(
+    (items: HouseholdItem[]) => {
+      if (items.length === 0) return;
+      const entries = items.map((item) => {
+        const nextLocal = markItemBought(item);
+        const patch: UpdateItemInput =
+          item.trackingMode === "level"
+            ? { levelStatus: "plenty" }
+            : { quantity: nextLocal.quantity };
+        return { itemId: item.id, patch, nextLocal };
+      });
+      void sendBatchPatches(entries);
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      setToast({
+        id: Date.now(),
+        message: formatMessage(t.toastRestockedMany, { count: items.length }),
+        itemId: items[0].id,
+        previousItem: items[0],
+        previousItems: items,
+        canBumpPlusOne: false,
+      });
+      toastTimerRef.current = window.setTimeout(() => setToast(null), 5000);
+    },
+    [sendBatchPatches, t.toastRestockedMany],
+  );
+
   const undoLast = useCallback(() => {
     if (!toast) return;
+    const prevItems = toast.previousItems;
     const prev = toast.previousItem;
     dismissToast();
+    if (prevItems && prevItems.length > 0) {
+      const entries = prevItems.map((it) => {
+        const patch: UpdateItemInput =
+          it.trackingMode === "level"
+            ? { levelStatus: it.levelStatus }
+            : { quantity: it.quantity };
+        return { itemId: it.id, patch, nextLocal: it };
+      });
+      void sendBatchPatches(entries);
+      return;
+    }
     const patch: UpdateItemInput =
       prev.trackingMode === "level"
         ? { levelStatus: prev.levelStatus }
         : { quantity: prev.quantity };
     void sendItemPatch(prev.id, patch, prev);
-  }, [dismissToast, sendItemPatch, toast]);
+  }, [dismissToast, sendBatchPatches, sendItemPatch, toast]);
 
   const bumpToastPlusOne = useCallback(() => {
     if (!toast || !dataRef.current) return;
@@ -681,6 +783,7 @@ export function useAuthHome(locale: Locale) {
     stepUp,
     updateLevel,
     markBought,
+    markManyBought,
     undoLast,
     bumpToastPlusOne,
     addItem,

@@ -3,6 +3,7 @@ import type {
   HouseholdItem,
   IconId,
   Room,
+  ShopTag,
   StockStatus,
 } from "./types";
 
@@ -292,4 +293,91 @@ export function createStarterHouseholdData(
     createdAt: now,
     updatedAt: now,
   };
+}
+
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
+export function formatRelativeTime(
+  isoDate: string,
+  locale: "en" | "vi",
+  nowMs = Date.now(),
+): string {
+  const ts = Date.parse(isoDate);
+  if (Number.isNaN(ts)) {
+    return "";
+  }
+  const diffSec = Math.max(0, Math.floor((nowMs - ts) / 1000));
+  if (diffSec < 60) {
+    return locale === "vi" ? "vừa xong" : "just now";
+  }
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) {
+    return locale === "vi" ? `${diffMin} phút trước` : `${diffMin}m ago`;
+  }
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) {
+    return locale === "vi" ? `${diffHr} giờ trước` : `${diffHr}h ago`;
+  }
+  const diffDay = Math.floor(diffHr / 24);
+  return locale === "vi" ? `${diffDay} ngày trước` : `${diffDay}d ago`;
+}
+
+export function matchesItemSearch(
+  item: HouseholdItem,
+  query: string,
+  localizedName: string,
+  roomName: string,
+): boolean {
+  const needle = normalizeSearchText(query);
+  if (!needle) {
+    return true;
+  }
+  const haystack = normalizeSearchText(
+    [item.name, localizedName, roomName, item.buyNote ?? ""].join(" "),
+  );
+  return haystack.includes(needle);
+}
+
+export function formatShoppingListText(params: {
+  title: string;
+  outHeading: string;
+  lowHeading: string;
+  outItems: HouseholdItem[];
+  lowItems: HouseholdItem[];
+  getName: (item: HouseholdItem) => string;
+  getDetail: (item: HouseholdItem) => string;
+  getShopLabel: (tag: ShopTag) => string;
+}): string {
+  const lines: string[] = [params.title];
+  const formatLine = (item: HouseholdItem) => {
+    const parts = [params.getName(item), params.getDetail(item)];
+    if (item.buyNote?.trim()) {
+      parts.push(item.buyNote.trim());
+    }
+    if (item.shopTag) {
+      parts.push(params.getShopLabel(item.shopTag));
+    }
+    return `- ${parts.join(", ")}`;
+  };
+  if (params.outItems.length > 0) {
+    lines.push("", params.outHeading);
+    for (const item of params.outItems) {
+      lines.push(formatLine(item));
+    }
+  }
+  if (params.lowItems.length > 0) {
+    lines.push("", params.lowHeading);
+    for (const item of params.lowItems) {
+      lines.push(formatLine(item));
+    }
+  }
+  return lines.join("\n");
 }

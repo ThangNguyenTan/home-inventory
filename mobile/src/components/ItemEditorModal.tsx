@@ -14,10 +14,12 @@ import {
 import * as ImagePicker from "expo-image-picker";
 import {
   ICON_IDS,
+  SHOP_TAGS,
   type CreateItemInput,
   type HouseholdItem,
   type IconId,
   type Room,
+  type ShopTag,
   type StockStatus,
   type TrackingMode,
   type UpdateItemInput,
@@ -29,6 +31,7 @@ import {
   getLocalizedRoomName,
   getLocalizedStatusLabel,
   ICON_LABELS_BY_LOCALE,
+  SHOP_TAG_LABELS_BY_LOCALE,
 } from "../i18n/translations";
 import { useTheme } from "../theme/ThemeContext";
 import { RADIUS, type ThemeColors } from "../theme/tokens";
@@ -69,11 +72,14 @@ export function ItemEditorModal({
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const iconLabels = ICON_LABELS_BY_LOCALE[locale];
+  const shopLabels = SHOP_TAG_LABELS_BY_LOCALE[locale];
 
   const [name, setName] = useState("");
   const [roomId, setRoomId] = useState(defaultRoomId);
   const [icon, setIcon] = useState<IconId>("toothpaste");
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
+  const [buyNote, setBuyNote] = useState("");
+  const [shopTag, setShopTag] = useState<ShopTag | null>(null);
   const [trackingMode, setTrackingMode] = useState<TrackingMode>("count");
   const [quantity, setQuantity] = useState("2");
   const [unitLabel, setUnitLabel] = useState("pack");
@@ -94,6 +100,8 @@ export function ItemEditorModal({
       setRoomId(editingItem.roomId);
       setIcon(editingItem.icon);
       setPhotoDataUrl(editingItem.photoDataUrl);
+      setBuyNote(editingItem.buyNote ?? "");
+      setShopTag(editingItem.shopTag ?? null);
       setTrackingMode(editingItem.trackingMode);
       setQuantity(String(editingItem.quantity));
       setUnitLabel(editingItem.unitLabel);
@@ -105,6 +113,8 @@ export function ItemEditorModal({
       setRoomId(defaultRoomId || rooms[0]?.id || "bathroom");
       setIcon("toothpaste");
       setPhotoDataUrl(undefined);
+      setBuyNote("");
+      setShopTag(null);
       setTrackingMode("count");
       setQuantity("2");
       setUnitLabel(locale === "vi" ? "gói" : "pack");
@@ -195,6 +205,8 @@ export function ItemEditorModal({
           roomId,
           icon,
           photoDataUrl: photoDataUrl ?? null,
+          buyNote: buyNote.trim() || null,
+          shopTag: shopTag ?? null,
           trackingMode,
           quantity: parsedQty,
           unitLabel: unitLabel.trim() || defaultUnit,
@@ -208,6 +220,8 @@ export function ItemEditorModal({
           roomId,
           icon,
           photoDataUrl,
+          buyNote: buyNote.trim() || undefined,
+          shopTag: shopTag ?? undefined,
           trackingMode,
           quantity: parsedQty,
           unitLabel: unitLabel.trim() || defaultUnit,
@@ -538,6 +552,66 @@ export function ItemEditorModal({
                 })}
               </View>
             )}
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>{t.buyNoteLabel}</Text>
+            <TextInput
+              value={buyNote}
+              onChangeText={setBuyNote}
+              maxLength={80}
+              placeholder={t.buyNotePlaceholder}
+              placeholderTextColor={colors.inkMuted}
+              style={styles.input}
+            />
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>{t.shopTagLabel}</Text>
+            <View style={styles.shopWrap}>
+              <Pressable
+                onPress={() => setShopTag(null)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: shopTag === null }}
+                style={[
+                  styles.shopChip,
+                  shopTag === null ? styles.chipSelected : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.shopChipText,
+                    shopTag === null ? styles.chipTextSelected : null,
+                  ]}
+                >
+                  {t.shopTagAny}
+                </Text>
+              </Pressable>
+              {SHOP_TAGS.map((tag) => {
+                const selected = shopTag === tag;
+                return (
+                  <Pressable
+                    key={tag}
+                    onPress={() => setShopTag(tag)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    style={[
+                      styles.shopChip,
+                      selected ? styles.chipSelected : null,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.shopChipText,
+                        selected ? styles.chipTextSelected : null,
+                      ]}
+                    >
+                      {shopLabels[tag]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
 
           <Pressable
@@ -960,6 +1034,27 @@ function createStyles(colors: ThemeColors) {
   },
   disabled: {
     opacity: 0.6,
+  },
+  shopWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 4,
+  },
+  shopChip: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: RADIUS.pill,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  shopChipText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.inkMuted,
   },
   });
 }

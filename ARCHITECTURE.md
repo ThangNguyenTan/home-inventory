@@ -76,6 +76,13 @@ All persistence goes through the `HouseholdStore` interface (`get`, `create`, `s
 - **Mobile (`mobile/src/theme/tokens.ts`, `ThemeContext.tsx`):** Exports `LIGHT_COLORS` and `DARK_COLORS` (`ThemeColors`), persists explicit preference in `AsyncStorage` (`homeshelf:theme`), follows `Appearance` changes when unset, and updates `StatusBar` style automatically. All components derive `StyleSheet` via `useMemo(() => createStyles(colors), [colors])`.
 - **Shared Controls:** `ThemeToggle` (`44x44px` custom SVG `SunIcon`/`MoonIcon`, localized EN/VI `aria-label`) sits beside `LanguageToggle` on every top bar. Household SVG icons sit on `iconTile` surfaces and QR code wrappers stay `#FFFFFF`.
 
+## 6c. Shopping Cart, Notes, Store Tags, Search & Attribution (`M11`)
+
+- **Optional Item Fields:** `buyNote?: string`, `shopTag?: "supermarket" | "pharmacy" | "online" | "market"`, and server-stamped `updatedByName?: string`.
+- **Atomic Batch Restock API:** `POST /api/homes/[id]/items/batch` updates multiple items inside a single `db.saveHousehold(...)` write with member/owner RBAC and stamps `updatedByName`, backing both **Finish Shopping** and 5-second multi-item **Undo**.
+- **Pure Helpers (`src/lib/domain/stock.ts`, `mobile/src/domain/stock.ts`):** `formatRelativeTime`, accent-insensitive `matchesItemSearch` (including Vietnamese diacritics and `đ`/`Đ`), and `formatShoppingListText` (plain text with zero em dashes).
+- **Progressive Disclosure:** Search bar appears on `At Home` only when `items.length >= 10`; store filter chips appear on `To Buy` only when at least one buy item carries a `shopTag`.
+
 ## 7. Native Mobile App (`mobile/`)
 
 - Standalone Expo / React Native TypeScript app isolated from the Next.js root build (`tsconfig.json` excludes `mobile/`).

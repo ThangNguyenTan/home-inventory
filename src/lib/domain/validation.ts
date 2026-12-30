@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { ICON_IDS } from "./types";
+import { ICON_IDS, SHOP_TAGS } from "./types";
 
 const stockStatusSchema = z.enum(["plenty", "low", "out"]);
 const trackingModeSchema = z.enum(["count", "level"]);
 const iconSchema = z.enum(ICON_IDS);
+const shopTagSchema = z.enum(SHOP_TAGS);
 
 const photoDataUrlSchema = z
   .string()
@@ -32,6 +33,8 @@ export const createItemSchema = z.object({
   roomId: z.string().trim().min(1).max(60),
   icon: iconSchema.default("box"),
   photoDataUrl: photoDataUrlSchema.optional(),
+  buyNote: z.string().trim().max(80).optional(),
+  shopTag: shopTagSchema.optional(),
   trackingMode: trackingModeSchema.default("count"),
   quantity: z.number().int().min(0).max(999).optional(),
   unitLabel: z.string().trim().max(24).optional(),
@@ -45,6 +48,8 @@ export const updateItemSchema = z.object({
   roomId: z.string().trim().min(1).max(60).optional(),
   icon: iconSchema.optional(),
   photoDataUrl: photoDataUrlSchema.nullable().optional(),
+  buyNote: z.string().trim().max(80).nullable().optional(),
+  shopTag: shopTagSchema.nullable().optional(),
   trackingMode: trackingModeSchema.optional(),
   quantity: z.number().int().min(0).max(999).optional(),
   unitLabel: z.string().trim().max(24).optional(),
@@ -52,6 +57,18 @@ export const updateItemSchema = z.object({
   restockTarget: z.number().int().min(1).max(999).optional(),
   levelStatus: stockStatusSchema.optional(),
   order: z.number().int().min(0).max(10_000).optional(),
+});
+
+export const batchUpdateItemsSchema = z.object({
+  updates: z
+    .array(
+      z.object({
+        itemId: z.string().trim().min(1).max(80),
+        patch: updateItemSchema,
+      }),
+    )
+    .min(1)
+    .max(100),
 });
 
 export function isValidToken(token: string): boolean {
