@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Home Shelf",
+    "slug": "home-shelf",
+    "scheme": "homeshelf",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#FBF8F3",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.homeshelf.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take a photo of your toothpaste, tissues, or home supplies so they are easy to recognize.",
+        "NSPhotoLibraryUsageDescription": "Pick a photo of a home supply item from your photo library."
+      }
+    },
+    "android": {
+      "package": "com.homeshelf.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#C85A32",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick a photo of a home supply item from your photo library.",
+          "cameraPermission": "Take a photo of your toothpaste, tissues, or home supplies so they are easy to recognize."
+        }
+      ]
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

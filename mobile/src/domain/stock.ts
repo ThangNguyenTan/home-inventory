@@ -1,0 +1,257 @@
+import type {
+  HouseholdData,
+  HouseholdItem,
+  Room,
+  StockStatus,
+} from "./types";
+
+export function generateLocalId(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 10);
+  const stamp = Date.now().toString(36);
+  return `${prefix}-${stamp}-${rand}`;
+}
+
+export function generateLocalToken(): string {
+  const partA = Math.random().toString(36).slice(2, 12);
+  const partB = Math.random().toString(36).slice(2, 12);
+  return `hs-${partA}${partB}`;
+}
+
+export function getItemStatus(item: HouseholdItem): StockStatus {
+  if (item.trackingMode === "level") {
+    return item.levelStatus;
+  }
+  if (item.quantity <= 0) {
+    return "out";
+  }
+  if (item.quantity <= item.lowThreshold) {
+    return "low";
+  }
+  return "plenty";
+}
+
+export function needsBuying(item: HouseholdItem): boolean {
+  return getItemStatus(item) !== "plenty";
+}
+
+export function countItemsToBuy(items: HouseholdItem[]): number {
+  return items.reduce((count, item) => (needsBuying(item) ? count + 1 : count), 0);
+}
+
+export function getBuyListGroups(items: HouseholdItem[]): {
+  outItems: HouseholdItem[];
+  lowItems: HouseholdItem[];
+} {
+  const sorted = [...items].sort((a, b) => a.order - b.order);
+  const outItems: HouseholdItem[] = [];
+  const lowItems: HouseholdItem[] = [];
+  for (const item of sorted) {
+    const status = getItemStatus(item);
+    if (status === "out") {
+      outItems.push(item);
+    } else if (status === "low") {
+      lowItems.push(item);
+    }
+  }
+  return { outItems, lowItems };
+}
+
+export function decrementItem(
+  item: HouseholdItem,
+  now = new Date().toISOString(),
+): HouseholdItem {
+  const nextQuantity = Math.max(0, item.quantity - 1);
+  if (nextQuantity === item.quantity) {
+    return item;
+  }
+  return {
+    ...item,
+    quantity: nextQuantity,
+    updatedAt: now,
+  };
+}
+
+export function incrementItem(
+  item: HouseholdItem,
+  now = new Date().toISOString(),
+): HouseholdItem {
+  return {
+    ...item,
+    quantity: item.quantity + 1,
+    updatedAt: now,
+  };
+}
+
+export function setItemLevel(
+  item: HouseholdItem,
+  status: StockStatus,
+  now = new Date().toISOString(),
+): HouseholdItem {
+  return {
+    ...item,
+    levelStatus: status,
+    updatedAt: now,
+  };
+}
+
+export function markItemBought(
+  item: HouseholdItem,
+  now = new Date().toISOString(),
+): HouseholdItem {
+  if (item.trackingMode === "level") {
+    return {
+      ...item,
+      levelStatus: "plenty",
+      updatedAt: now,
+    };
+  }
+  const target = Math.max(1, item.restockTarget);
+  const nextQuantity = Math.max(item.quantity + 1, target);
+  return {
+    ...item,
+    quantity: nextQuantity,
+    updatedAt: now,
+  };
+}
+
+export function createDefaultRooms(): Room[] {
+  return [
+    { id: "bathroom", name: "Bathroom", order: 0 },
+    { id: "kitchen", name: "Kitchen", order: 1 },
+    { id: "bedroom", name: "Bedroom", order: 2 },
+    { id: "laundry", name: "Laundry", order: 3 },
+  ];
+}
+
+export function createStarterItems(now = new Date().toISOString()): HouseholdItem[] {
+  return [
+    {
+      id: "item-toothpaste",
+      name: "Toothpaste",
+      roomId: "bathroom",
+      icon: "toothpaste",
+      trackingMode: "count",
+      quantity: 1,
+      unitLabel: "tube",
+      lowThreshold: 1,
+      restockTarget: 3,
+      levelStatus: "low",
+      order: 0,
+      updatedAt: now,
+    },
+    {
+      id: "item-tissues",
+      name: "Facial Tissues",
+      roomId: "bedroom",
+      icon: "tissues",
+      trackingMode: "count",
+      quantity: 3,
+      unitLabel: "box",
+      lowThreshold: 1,
+      restockTarget: 4,
+      levelStatus: "plenty",
+      order: 1,
+      updatedAt: now,
+    },
+    {
+      id: "item-napkins",
+      name: "Napkins",
+      roomId: "kitchen",
+      icon: "napkins",
+      trackingMode: "level",
+      quantity: 1,
+      unitLabel: "pack",
+      lowThreshold: 1,
+      restockTarget: 2,
+      levelStatus: "plenty",
+      order: 2,
+      updatedAt: now,
+    },
+    {
+      id: "item-toothbrushes",
+      name: "Toothbrushes",
+      roomId: "bathroom",
+      icon: "toothbrush",
+      trackingMode: "count",
+      quantity: 0,
+      unitLabel: "brush",
+      lowThreshold: 1,
+      restockTarget: 2,
+      levelStatus: "out",
+      order: 3,
+      updatedAt: now,
+    },
+    {
+      id: "item-toilet-paper",
+      name: "Toilet Paper",
+      roomId: "bathroom",
+      icon: "toilet-paper",
+      trackingMode: "count",
+      quantity: 6,
+      unitLabel: "roll",
+      lowThreshold: 2,
+      restockTarget: 12,
+      levelStatus: "plenty",
+      order: 4,
+      updatedAt: now,
+    },
+    {
+      id: "item-hand-soap",
+      name: "Hand Soap",
+      roomId: "bathroom",
+      icon: "hand-soap",
+      trackingMode: "level",
+      quantity: 1,
+      unitLabel: "bottle",
+      lowThreshold: 1,
+      restockTarget: 2,
+      levelStatus: "plenty",
+      order: 5,
+      updatedAt: now,
+    },
+    {
+      id: "item-dish-soap",
+      name: "Dish Soap",
+      roomId: "kitchen",
+      icon: "dish-soap",
+      trackingMode: "level",
+      quantity: 1,
+      unitLabel: "bottle",
+      lowThreshold: 1,
+      restockTarget: 2,
+      levelStatus: "plenty",
+      order: 6,
+      updatedAt: now,
+    },
+    {
+      id: "item-laundry",
+      name: "Laundry Detergent",
+      roomId: "laundry",
+      icon: "laundry",
+      trackingMode: "level",
+      quantity: 1,
+      unitLabel: "bottle",
+      lowThreshold: 1,
+      restockTarget: 2,
+      levelStatus: "plenty",
+      order: 7,
+      updatedAt: now,
+    },
+  ];
+}
+
+export function createStarterHouseholdData(
+  token: string,
+  includeStarterItems: boolean,
+  name = "Our Home",
+  now = new Date().toISOString(),
+): HouseholdData {
+  return {
+    token,
+    name: name.trim() || "Our Home",
+    rooms: createDefaultRooms(),
+    items: includeStarterItems ? createStarterItems(now) : [],
+    createdAt: now,
+    updatedAt: now,
+  };
+}

@@ -1,0 +1,4 @@
+mobile
+*.apk
+.data
+.next-dev

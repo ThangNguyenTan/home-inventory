@@ -1,0 +1,499 @@
+import type { HouseholdItem, IconId, StockStatus } from "../domain/types";
+
+export type Locale = "en" | "vi";
+
+export interface Messages {
+  appName: string;
+  switchLanguageAria: string;
+  openingSaved: string;
+  sharedBadge: string;
+  welcomeSubtitle: string;
+  previewToothpaste: string;
+  previewTissues: string;
+  previewBrushes: string;
+  startStarter: string;
+  startingStarter: string;
+  startBlank: string;
+  startingBlank: string;
+  showJoin: string;
+  hideJoin: string;
+  joinPlaceholder: string;
+  joinHint: string;
+  joinOpen: string;
+  joinConnecting: string;
+  joinErrorInvalid: string;
+  joinErrorReach: string;
+  tabHome: string;
+  tabBuy: string;
+  share: string;
+  organize: string;
+  done: string;
+  offlineSavedOnPhone: string;
+  offlinePendingSingular: string;
+  offlinePendingPlural: string;
+  liveSyncActive: string;
+  itemsToBuySingular: string;
+  itemsToBuyPlural: string;
+  openToBuy: string;
+  filterAll: string;
+  filterLowOut: string;
+  filterToBuyCount: string;
+  organizeHint: string;
+  addItem: string;
+  addRoom: string;
+  roomNamePlaceholder: string;
+  save: string;
+  roomNameRequired: string;
+  emptyShelfTitle: string;
+  emptyShelfBody: string;
+  addFirstItem: string;
+  loadStarterItems: string;
+  nothingHereTitle: string;
+  nothingHereBuy: string;
+  nothingHereRoom: string;
+  showAllItems: string;
+  statusPlenty: string;
+  statusLow: string;
+  statusOut: string;
+  leftAtHome: string;
+  edit: string;
+  allStockedTitle: string;
+  allStockedBody: string;
+  backToHome: string;
+  outNowHeading: string;
+  almostOutHeading: string;
+  bought: string;
+  homeFallback: string;
+  editorTitleEdit: string;
+  editorTitleAdd: string;
+  close: string;
+  itemNameLabel: string;
+  itemNamePlaceholder: string;
+  itemNameRequired: string;
+  roomLabel: string;
+  newRoom: string;
+  add: string;
+  pictureLabel: string;
+  takePhoto: string;
+  pickPhoto: string;
+  useIcon: string;
+  photoPermissionError: string;
+  trackingLabel: string;
+  trackingCount: string;
+  trackingLevel: string;
+  leftRightNow: string;
+  unitWord: string;
+  unitPlaceholder: string;
+  warnAtOrBelow: string;
+  usualFullAmount: string;
+  saveChanges: string;
+  addToHome: string;
+  removeItem: string;
+  confirmDeletePrompt: string;
+  keepIt: string;
+  yesRemove: string;
+  shareTitle: string;
+  modeLocalBadge: string;
+  modeSyncedBadge: string;
+  localModeDescription: string;
+  connectPartnerTitle: string;
+  connectButton: string;
+  shareStep1: string;
+  shareStep2: string;
+  copyPrivateLink: string;
+  privateLinkCopied: string;
+  shareLinkButton: string;
+  disconnectSync: string;
+  disconnectWarning: string;
+  disconnectConfirm: string;
+  cancel: string;
+  undo: string;
+  toastCountLeft: string;
+  toastLevelSet: string;
+  toastRestockedLevel: string;
+  toastRestockedCount: string;
+  resetAppButton: string;
+}
+
+export const MESSAGES: Record<Locale, Messages> = {
+  en: {
+    appName: "Home Shelf",
+    switchLanguageAria: "Switch language to Vietnamese",
+    openingSaved: "Opening your Home Shelf...",
+    sharedBadge: "Works offline, no password",
+    welcomeSubtitle:
+      "Keep track of toothpaste, tissues, napkins, and everyday items so you never run out unexpectedly.",
+    previewToothpaste: "Toothpaste",
+    previewTissues: "Tissues",
+    previewBrushes: "Brushes",
+    startStarter: "Start with Starter Home Items",
+    startingStarter: "Setting up your home...",
+    startBlank: "Start Blank",
+    startingBlank: "Creating blank list...",
+    showJoin: "Connect to partner home link",
+    hideJoin: "Hide link box",
+    joinPlaceholder: "http://10.54.120.11:4820/h/...",
+    joinHint: "Paste your full Home Shelf link from the web app or your partner.",
+    joinOpen: "Connect",
+    joinConnecting: "Connecting...",
+    joinErrorInvalid: "Paste a full Home Shelf link ending in /h/code.",
+    joinErrorReach: "Could not reach that link. Check Wi-Fi and try again.",
+    tabHome: "At Home",
+    tabBuy: "To Buy",
+    share: "Share",
+    organize: "Organize",
+    done: "Done",
+    offlineSavedOnPhone: "Offline: saved on this phone",
+    offlinePendingSingular: "Offline: {count} change waiting",
+    offlinePendingPlural: "Offline: {count} changes waiting",
+    liveSyncActive: "Live link connected",
+    itemsToBuySingular: "{count} item to buy",
+    itemsToBuyPlural: "{count} items to buy",
+    openToBuy: "Open To Buy",
+    filterAll: "All",
+    filterLowOut: "Low / Out",
+    filterToBuyCount: "To Buy ({count})",
+    organizeHint:
+      "Organize mode is on. Tap Edit on any item to change it, or add something new.",
+    addItem: "Add Item",
+    addRoom: "Add Room",
+    roomNamePlaceholder: "Hall Closet",
+    save: "Save",
+    roomNameRequired: "Enter a room name.",
+    emptyShelfTitle: "Your shelf is empty",
+    emptyShelfBody:
+      "Add your first household item, or load 8 common starters like toothpaste, tissues, and napkins.",
+    addFirstItem: "Add First Item",
+    loadStarterItems: "Load 8 Starter Items",
+    nothingHereTitle: "Nothing here yet",
+    nothingHereBuy: "Everything at home has plenty left right now.",
+    nothingHereRoom: "No items are saved in this room yet.",
+    showAllItems: "Show All Items",
+    statusPlenty: "Plenty",
+    statusLow: "Almost Out",
+    statusOut: "Out",
+    leftAtHome: "left at home",
+    edit: "Edit",
+    allStockedTitle: "All stocked up",
+    allStockedBody:
+      "Nothing is out or running low right now. When you mark an item low at home, it shows up here automatically.",
+    backToHome: "Back to At Home",
+    outNowHeading: "Out Now ({count})",
+    almostOutHeading: "Almost Out ({count})",
+    bought: "Bought",
+    homeFallback: "Home",
+    editorTitleEdit: "Edit Item",
+    editorTitleAdd: "Add Home Item",
+    close: "Close",
+    itemNameLabel: "Item name",
+    itemNamePlaceholder: "Toothpaste, Paper Towels...",
+    itemNameRequired: "Give this item a name.",
+    roomLabel: "Room",
+    newRoom: "New room",
+    add: "Add",
+    pictureLabel: "Picture",
+    takePhoto: "Take Photo",
+    pickPhoto: "Choose Photo",
+    useIcon: "Use Icon",
+    photoPermissionError: "Please allow camera or photo access in Settings.",
+    trackingLabel: "How should we track this?",
+    trackingCount: "Count backups",
+    trackingLevel: "Simple level",
+    leftRightNow: "Left right now",
+    unitWord: "Unit word",
+    unitPlaceholder: "tube, box, roll",
+    warnAtOrBelow: "Warn when at or below",
+    usualFullAmount: "Usual full amount",
+    saveChanges: "Save Changes",
+    addToHome: "Add to Home",
+    removeItem: "Remove Item",
+    confirmDeletePrompt: "Remove {name} from your home list?",
+    keepIt: "Keep it",
+    yesRemove: "Yes, remove",
+    shareTitle: "Share & Sync",
+    modeLocalBadge: "Saved on this phone",
+    modeSyncedBadge: "Connected to shared link",
+    localModeDescription:
+      "Everything works offline right on this phone. To share live with your partner, paste your web Home Shelf link below.",
+    connectPartnerTitle: "Connect to a shared home link",
+    connectButton: "Connect",
+    shareStep1: "Show this code to your partner to open the same list.",
+    shareStep2: "Or copy and send the private link below.",
+    copyPrivateLink: "Copy Private Link",
+    privateLinkCopied: "Private Link Copied",
+    shareLinkButton: "Share Link",
+    disconnectSync: "Stop sharing (keep copy on phone)",
+    disconnectWarning:
+      "Your items stay safely on this phone, but changes will stop updating the shared link.",
+    disconnectConfirm: "Stop Sharing",
+    cancel: "Cancel",
+    undo: "Undo",
+    toastCountLeft: "{name}: {count} left",
+    toastLevelSet: "{name}: {status}",
+    toastRestockedLevel: "Restocked {name} to Plenty",
+    toastRestockedCount: "Restocked {name} ({count} now)",
+    resetAppButton: "Start over with a new list",
+  },
+  vi: {
+    appName: "Home Shelf",
+    switchLanguageAria: "Chuyển ngôn ngữ sang tiếng Anh",
+    openingSaved: "Đang mở Home Shelf của nhà mình...",
+    sharedBadge: "Dùng ngoại tuyến, không cần mật khẩu",
+    welcomeSubtitle:
+      "Theo dõi kem đánh răng, khăn giấy, bàn chải và đồ dùng hằng ngày để nhà mình không bao giờ hết bất ngờ.",
+    previewToothpaste: "Kem đánh răng",
+    previewTissues: "Khăn giấy",
+    previewBrushes: "Bàn chải",
+    startStarter: "Bắt đầu với 8 món cơ bản",
+    startingStarter: "Đang tạo danh sách...",
+    startBlank: "Tạo danh sách trống",
+    startingBlank: "Đang tạo...",
+    showJoin: "Kết nối với link chung của nhà mình",
+    hideJoin: "Ẩn ô nhập link",
+    joinPlaceholder: "http://10.54.120.11:4820/h/...",
+    joinHint: "Dán đầy đủ link Home Shelf từ máy tính hoặc người nhà.",
+    joinOpen: "Kết nối",
+    joinConnecting: "Đang kết nối...",
+    joinErrorInvalid: "Hãy dán link Home Shelf đầy đủ có /h/mã.",
+    joinErrorReach: "Chưa kết nối được link này. Kiểm tra Wi-Fi rồi thử lại.",
+    tabHome: "Ở nhà",
+    tabBuy: "Cần mua",
+    share: "Chia sẻ",
+    organize: "Sửa",
+    done: "Xong",
+    offlineSavedOnPhone: "Ngoại tuyến: đang lưu trên máy",
+    offlinePendingSingular: "Ngoại tuyến: {count} thay đổi chờ gửi",
+    offlinePendingPlural: "Ngoại tuyến: {count} thay đổi chờ gửi",
+    liveSyncActive: "Đã nối link dùng chung",
+    itemsToBuySingular: "Cần mua {count} món",
+    itemsToBuyPlural: "Cần mua {count} món",
+    openToBuy: "Xem danh sách",
+    filterAll: "Tất cả",
+    filterLowOut: "Sắp hết",
+    filterToBuyCount: "Cần mua ({count})",
+    organizeHint:
+      "Đang bật chế độ sửa. Chạm Sửa trên từng món để chỉnh, hoặc thêm món mới.",
+    addItem: "Thêm món",
+    addRoom: "Thêm phòng",
+    roomNamePlaceholder: "Tủ ngoài hành lang",
+    save: "Lưu",
+    roomNameRequired: "Hãy nhập tên phòng.",
+    emptyShelfTitle: "Danh sách đang trống",
+    emptyShelfBody:
+      "Thêm món đồ đầu tiên, hoặc tải sẵn 8 món cơ bản như kem đánh răng, khăn giấy rút và khăn giấy ăn.",
+    addFirstItem: "Thêm món đầu tiên",
+    loadStarterItems: "Tải 8 món cơ bản",
+    nothingHereTitle: "Chưa có món nào ở đây",
+    nothingHereBuy: "Tất cả đồ ở nhà đều đang còn nhiều.",
+    nothingHereRoom: "Phòng này chưa có món nào được lưu.",
+    showAllItems: "Xem tất cả",
+    statusPlenty: "Còn nhiều",
+    statusLow: "Sắp hết",
+    statusOut: "Hết",
+    leftAtHome: "còn ở nhà",
+    edit: "Sửa",
+    allStockedTitle: "Đã đủ đồ dùng",
+    allStockedBody:
+      "Hiện không có món nào sắp hết hay đã hết. Khi đánh dấu sắp hết ở nhà, món đó sẽ tự hiện ở đây.",
+    backToHome: "Quay lại Ở nhà",
+    outNowHeading: "Đã hết ({count})",
+    almostOutHeading: "Sắp hết ({count})",
+    bought: "Đã mua",
+    homeFallback: "Nhà",
+    editorTitleEdit: "Sửa món đồ",
+    editorTitleAdd: "Thêm món mới",
+    close: "Đóng",
+    itemNameLabel: "Tên món",
+    itemNamePlaceholder: "Kem đánh răng, Khăn giấy bếp...",
+    itemNameRequired: "Hãy nhập tên món đồ.",
+    roomLabel: "Phòng",
+    newRoom: "Thêm phòng",
+    add: "Thêm",
+    pictureLabel: "Hình ảnh",
+    takePhoto: "Chụp ảnh",
+    pickPhoto: "Chọn ảnh",
+    useIcon: "Dùng biểu tượng",
+    photoPermissionError: "Hãy cho phép quyền camera hoặc ảnh trong Cài đặt.",
+    trackingLabel: "Theo dõi theo cách nào?",
+    trackingCount: "Đếm số lượng",
+    trackingLevel: "Chọn mức còn",
+    leftRightNow: "Hiện đang còn",
+    unitWord: "Đơn vị",
+    unitPlaceholder: "tuýp, hộp, cuộn",
+    warnAtOrBelow: "Báo sắp hết khi còn từ",
+    usualFullAmount: "Số lượng mua đầy",
+    saveChanges: "Lưu thay đổi",
+    addToHome: "Thêm vào nhà",
+    removeItem: "Xóa món này",
+    confirmDeletePrompt: "Xóa {name} khỏi danh sách nhà mình?",
+    keepIt: "Giữ lại",
+    yesRemove: "Xóa luôn",
+    shareTitle: "Chia sẻ & Đồng bộ",
+    modeLocalBadge: "Đang lưu trên máy này",
+    modeSyncedBadge: "Đã nối link dùng chung",
+    localModeDescription:
+      "Mọi thứ hoạt động mượt cả khi không có mạng. Muốn dùng chung với người nhà, hãy dán link Home Shelf bên dưới.",
+    connectPartnerTitle: "Kết nối link dùng chung",
+    connectButton: "Kết nối",
+    shareStep1: "Cho người nhà quét mã này để mở chung danh sách.",
+    shareStep2: "Hoặc chép và gửi link riêng bên dưới.",
+    copyPrivateLink: "Chép link riêng",
+    privateLinkCopied: "Đã chép link riêng",
+    shareLinkButton: "Gửi link",
+    disconnectSync: "Ngắt kết nối (giữ bản trên máy)",
+    disconnectWarning:
+      "Đồ trong danh sách vẫn giữ nguyên trên máy này, chỉ ngừng cập nhật qua link chung.",
+    disconnectConfirm: "Ngắt kết nối",
+    cancel: "Hủy",
+    undo: "Hoàn tác",
+    toastCountLeft: "{name}: còn {count}",
+    toastLevelSet: "{name}: {status}",
+    toastRestockedLevel: "Đã mua {name}, giờ còn nhiều",
+    toastRestockedCount: "Đã mua {name} (giờ còn {count})",
+    resetAppButton: "Tạo lại danh sách mới",
+  },
+};
+
+export const ICON_LABELS_BY_LOCALE: Record<Locale, Record<IconId, string>> = {
+  en: {
+    toothpaste: "Toothpaste",
+    tissues: "Tissues",
+    napkins: "Napkins",
+    toothbrush: "Toothbrush",
+    "toilet-paper": "Toilet paper",
+    "hand-soap": "Hand soap",
+    "dish-soap": "Dish soap",
+    shampoo: "Shampoo",
+    laundry: "Laundry",
+    "trash-bags": "Trash bags",
+    "paper-towels": "Paper towels",
+    sponge: "Sponge",
+    mouthwash: "Mouthwash",
+    "cotton-swabs": "Cotton swabs",
+    batteries: "Batteries",
+    box: "Other item",
+  },
+  vi: {
+    toothpaste: "Kem đánh răng",
+    tissues: "Khăn giấy rút",
+    napkins: "Khăn giấy ăn",
+    toothbrush: "Bàn chải",
+    "toilet-paper": "Giấy vệ sinh",
+    "hand-soap": "Nước rửa tay",
+    "dish-soap": "Nước rửa chén",
+    shampoo: "Dầu gội",
+    laundry: "Nước giặt",
+    "trash-bags": "Túi rác",
+    "paper-towels": "Khăn giấy bếp",
+    sponge: "Miếng rửa chén",
+    mouthwash: "Nước súc miệng",
+    "cotton-swabs": "Tăm bông",
+    batteries: "Pin",
+    box: "Đồ khác",
+  },
+};
+
+const DEFAULT_ROOMS_VI: Record<string, { en: string; vi: string }> = {
+  bathroom: { en: "Bathroom", vi: "Phòng tắm" },
+  kitchen: { en: "Kitchen", vi: "Nhà bếp" },
+  bedroom: { en: "Bedroom", vi: "Phòng ngủ" },
+  laundry: { en: "Laundry", vi: "Giặt giũ" },
+};
+
+const DEFAULT_ITEMS_VI: Record<string, { en: string; vi: string }> = {
+  "item-toothpaste": { en: "Toothpaste", vi: "Kem đánh răng" },
+  "item-tissues": { en: "Facial Tissues", vi: "Khăn giấy rút" },
+  "item-napkins": { en: "Napkins", vi: "Khăn giấy ăn" },
+  "item-toothbrushes": { en: "Toothbrushes", vi: "Bàn chải đánh răng" },
+  "item-toilet-paper": { en: "Toilet Paper", vi: "Giấy vệ sinh" },
+  "item-hand-soap": { en: "Hand Soap", vi: "Nước rửa tay" },
+  "item-dish-soap": { en: "Dish Soap", vi: "Nước rửa chén" },
+  "item-laundry": { en: "Laundry Detergent", vi: "Nước giặt" },
+};
+
+const UNIT_MAP_VI: Record<string, string> = {
+  tube: "tuýp",
+  box: "hộp",
+  pack: "gói",
+  brush: "cây",
+  roll: "cuộn",
+  bottle: "chai",
+  bag: "túi",
+  piece: "cái",
+  bar: "bánh",
+};
+
+export function formatMessage(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (_match, key: string) =>
+    key in values ? String(values[key]) : "",
+  );
+}
+
+export function getLocalizedStatusLabel(
+  status: StockStatus,
+  locale: Locale,
+): string {
+  const t = MESSAGES[locale];
+  switch (status) {
+    case "plenty":
+      return t.statusPlenty;
+    case "low":
+      return t.statusLow;
+    case "out":
+      return t.statusOut;
+  }
+}
+
+export function getLocalizedRoomName(
+  room: { id: string; name: string },
+  locale: Locale,
+): string {
+  if (locale === "vi") {
+    const mapped = DEFAULT_ROOMS_VI[room.id];
+    if (mapped && room.name === mapped.en) {
+      return mapped.vi;
+    }
+  }
+  return room.name;
+}
+
+export function getLocalizedItemName(
+  item: { id: string; name: string },
+  locale: Locale,
+): string {
+  if (locale === "vi") {
+    const mapped = DEFAULT_ITEMS_VI[item.id];
+    if (mapped && item.name === mapped.en) {
+      return mapped.vi;
+    }
+  }
+  return item.name;
+}
+
+export function formatLocalizedQuantity(
+  item: Pick<HouseholdItem, "quantity" | "unitLabel">,
+  locale: Locale,
+): string {
+  const unit = item.unitLabel.trim();
+  if (!unit) {
+    return `${item.quantity}`;
+  }
+  if (locale === "vi") {
+    const mappedUnit = UNIT_MAP_VI[unit.toLowerCase()] ?? unit;
+    return `${item.quantity} ${mappedUnit}`;
+  }
+  if (item.quantity === 1) {
+    return `1 ${unit}`;
+  }
+  const lower = unit.toLowerCase();
+  if (lower.endsWith("s")) {
+    return `${item.quantity} ${unit}`;
+  }
+  if (lower.endsWith("x") || lower.endsWith("ch") || lower.endsWith("sh")) {
+    return `${item.quantity} ${unit}es`;
+  }
+  return `${item.quantity} ${unit}s`;
+}

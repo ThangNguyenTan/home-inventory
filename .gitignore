@@ -1,0 +1,30 @@
+# dependencies
+node_modules
+.pnp
+.pnp.js
+
+# next.js
+.next/
+.next-dev/
+out/
+.vercel
+
+# local app data (contains private household tokens)
+.data/
+
+# env files
+.env*
+!.env.example
+
+# testing and logs
+coverage/
+*.log
+*.tsbuildinfo
+*.apk
+
+# os
+.DS_Store
+Thumbs.db
+
+.vercel
+.env*
