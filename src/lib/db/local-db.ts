@@ -8,6 +8,8 @@ import type {
   HouseholdSummary,
   InvitationInfo,
   MemberRole,
+  OAuthExchangeRecord,
+  OAuthStateRecord,
   UserPublic,
   UserRecord,
 } from "@/lib/auth/types";
@@ -28,12 +30,22 @@ interface LocalMember {
   joinedAt: string;
 }
 
+interface LocalOAuthState extends OAuthStateRecord {
+  expiresAt: string;
+}
+
+interface LocalOAuthExchange extends OAuthExchangeRecord {
+  expiresAt: string;
+}
+
 interface LocalState {
   users: Record<string, UserRecord>;
   sessions: Record<string, LocalSession>;
   households: Record<string, HouseholdData>;
   members: LocalMember[];
   invitations: Record<string, InvitationInfo>;
+  oauthStates: Record<string, LocalOAuthState>;
+  oauthExchangeCodes: Record<string, LocalOAuthExchange>;
 }
 
 const EMPTY_STATE: LocalState = {
@@ -42,6 +54,8 @@ const EMPTY_STATE: LocalState = {
   households: {},
   members: [],
   invitations: {},
+  oauthStates: {},
+  oauthExchangeCodes: {},
 };
 
 export class LocalAppDatabase implements AppDatabase {
@@ -69,6 +83,8 @@ export class LocalAppDatabase implements AppDatabase {
         households: parsed.households ?? {},
         members: Array.isArray(parsed.members) ? parsed.members : [],
         invitations: parsed.invitations ?? {},
+        oauthStates: parsed.oauthStates ?? {},
+        oauthExchangeCodes: parsed.oauthExchangeCodes ?? {},
       };
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === "ENOENT") {
@@ -104,11 +120,15 @@ export class LocalAppDatabase implements AppDatabase {
     email: string;
     displayName: string;
     passwordHash: string;
+    googleSub?: string | null;
+    avatarUrl?: string | null;
   }): Promise<UserRecord> {
     return this.withLock(async () => {
       const state = await this.readState();
       const record: UserRecord = {
         ...input,
+        googleSub: input.googleSub ?? null,
+        avatarUrl: input.avatarUrl ?? null,
         createdAt: new Date().toISOString(),
       };
       state.users[record.id] = record;
@@ -127,6 +147,99 @@ export class LocalAppDatabase implements AppDatabase {
     const state = await this.readState();
     const found = state.users[userId];
     return found ? structuredClone(found) : null;
+  }
+
+  async getUserByGoogleSub(googleSub: string): Promise<UserRecord | null> {
+    const state = await this.readState();
+    const found = Object.values(state.users).find(
+      (u) => u.googleSub === googleSub,
+    );
+    return found ? structuredClone(found) : null;
+  }
+
+  async linkGoogleAccount(
+    userId: string,
+    googleSub: string,
+    avatarUrl: string | null,
+  ): Promise<UserRecord> {
+    return this.withLock(async () => {
+      const state = await this.readState();
+      const user = state.users[userId];
+      if (!user) throw new Error("User not found");
+      user.googleSub = googleSub;
+      if (avatarUrl) user.avatarUrl = avatarUrl;
+      await this.writeState(state);
+      return structuredClone(user);
+    });
+  }
+
+  async createOAuthState(input: {
+    state: string;
+    platform: "web" | "mobile";
+    redirectUri: string | null;
+    inviteCode: string | null;
+    expiresAt: string;
+  }): Promise<void> {
+    await this.withLock(async () => {
+      const state = await this.readState();
+      state.oauthStates[input.state] = {
+        platform: input.platform,
+        redirectUri: input.redirectUri,
+        inviteCode: input.inviteCode,
+        expiresAt: input.expiresAt,
+      };
+      await this.writeState(state);
+    });
+  }
+
+  async consumeOAuthState(stateKey: string): Promise<OAuthStateRecord | null> {
+    return this.withLock(async () => {
+      const state = await this.readState();
+      const record = state.oauthStates[stateKey];
+      if (!record) return null;
+      delete state.oauthStates[stateKey];
+      await this.writeState(state);
+      if (Date.parse(record.expiresAt) <= Date.now()) return null;
+      return {
+        platform: record.platform,
+        redirectUri: record.redirectUri,
+        inviteCode: record.inviteCode,
+      };
+    });
+  }
+
+  async createOAuthExchangeCode(input: {
+    codeHash: string;
+    userId: string;
+    activeHouseholdId: string | null;
+    expiresAt: string;
+  }): Promise<void> {
+    await this.withLock(async () => {
+      const state = await this.readState();
+      state.oauthExchangeCodes[input.codeHash] = {
+        userId: input.userId,
+        activeHouseholdId: input.activeHouseholdId,
+        expiresAt: input.expiresAt,
+      };
+      await this.writeState(state);
+    });
+  }
+
+  async consumeOAuthExchangeCode(
+    codeHash: string,
+  ): Promise<OAuthExchangeRecord | null> {
+    return this.withLock(async () => {
+      const state = await this.readState();
+      const record = state.oauthExchangeCodes[codeHash];
+      if (!record) return null;
+      delete state.oauthExchangeCodes[codeHash];
+      await this.writeState(state);
+      if (Date.parse(record.expiresAt) <= Date.now()) return null;
+      return {
+        userId: record.userId,
+        activeHouseholdId: record.activeHouseholdId,
+      };
+    });
   }
 
   async createSession(input: {

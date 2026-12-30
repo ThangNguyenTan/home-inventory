@@ -8,7 +8,7 @@
 | Check | Command | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | TypeScript strict check | `npm run typecheck` | `PASS` | `tsc --noEmit` exited 0 with zero errors |
-| Unit & storage tests | `npm run test` | `PASS` | `4 passed (4)`, `22 passed (22)` (`stock.test.ts`: 9, `translations.test.ts`: 6, `local-store.test.ts`: 3, `auth-db.test.ts`: 4) |
+| Unit & storage tests | `npm run test` | `PASS` | `5 passed (5)`, `25 passed (25)` (`stock.test.ts`: 9, `translations.test.ts`: 6, `local-store.test.ts`: 3, `auth-db.test.ts`: 4, `google.test.ts`: 3) |
 | Production build | `npm run build` | `PASS` | Next.js 15.5.31 clean build across all 25 routes |
 | Vercel production deployment | `vercel deploy --prod` | `PASS` | `READY`, aliased to `https://home-shelf-psi.vercel.app` |
 | Live Neon Postgres E2E test | PowerShell API smoke against `https://home-shelf-psi.vercel.app` | `PASS` | `db=neon`, owner register, `401` unauth, invite `R64L-TK2X`, partner joins same home, `403` member invite blocked, cross-account Neon sync `syncedQty=5`, promote `owner`, revoke invite |

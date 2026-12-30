@@ -7,6 +7,8 @@ export interface UserRecord {
   email: string;
   displayName: string;
   passwordHash: string;
+  googleSub?: string | null;
+  avatarUrl?: string | null;
   createdAt: string;
 }
 
@@ -14,7 +16,19 @@ export interface UserPublic {
   id: string;
   email: string;
   displayName: string;
+  avatarUrl?: string | null;
   createdAt: string;
+}
+
+export interface OAuthStateRecord {
+  platform: "web" | "mobile";
+  redirectUri: string | null;
+  inviteCode: string | null;
+}
+
+export interface OAuthExchangeRecord {
+  userId: string;
+  activeHouseholdId: string | null;
 }
 
 export interface HouseholdMemberInfo {
@@ -61,6 +75,7 @@ export function toPublicUser(user: UserRecord): UserPublic {
     id: user.id,
     email: user.email,
     displayName: user.displayName,
+    avatarUrl: user.avatarUrl ?? null,
     createdAt: user.createdAt,
   };
 }

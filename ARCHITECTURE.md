@@ -82,6 +82,7 @@ All persistence goes through the `HouseholdStore` interface (`get`, `create`, `s
 - **Database:** Vercel Neon Postgres (`home-shelf-db`) via `@neondatabase/serverless` (`db/neon-schema.sql`, also auto-created idempotently on first request).
 - **Tables:** `users`, `sessions`, `households_v2`, `household_members` (`owner` | `member`), `household_invitations` (8-char code, optional email lock, expiry, revoke).
 - **Authentication:** `scrypt` per-user salted password hashes with `timingSafeEqual`; opaque 32-byte session tokens stored as SHA-256 hashes; accepts either `httpOnly` cookie (`hs_session` for web) or `Authorization: Bearer <token>` (for Android APK).
+- **Google OAuth 2.0:** `/api/auth/providers`, `/api/auth/google/start`, `/api/auth/google/callback`, and `/api/auth/google/exchange`. Web uses standard `httpOnly` cookie redirect; Android opens system browser via `expo-web-browser` and exchanges a 60-second single-use hashed code (`oauth_exchange_codes`) protected by DB-backed single-use CSRF `oauth_states`. Verified emails automatically link to existing accounts.
 - **Authorization (RBAC):** Only household members can read/update items or rooms; only `owner` can create/revoke invitations, rename the home, or change/remove other members (last owner cannot be demoted or removed).
 - **Dual-platform Sync:** Both `https://home-shelf-psi.vercel.app` and `HomeShelf-android.apk` point to the same Neon-backed API with optimistic caching, offline mutation queue, and 4-5s polling.
 

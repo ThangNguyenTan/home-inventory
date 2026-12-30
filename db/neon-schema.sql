@@ -6,6 +6,27 @@ create table if not exists public.users (
   email text unique not null,
   display_name text not null,
   password_hash text not null,
+  google_sub text unique,
+  avatar_url text,
+  created_at timestamptz not null default now()
+);
+alter table public.users add column if not exists google_sub text unique;
+alter table public.users add column if not exists avatar_url text;
+
+create table if not exists public.oauth_states (
+  state text primary key,
+  platform text not null,
+  redirect_uri text,
+  invite_code text,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.oauth_exchange_codes (
+  code_hash text primary key,
+  user_id text not null references public.users(id) on delete cascade,
+  active_household_id text,
+  expires_at timestamptz not null,
   created_at timestamptz not null default now()
 );
 

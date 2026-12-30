@@ -82,7 +82,12 @@ export function HomeShelfApp() {
   }
 
   if (!store.user) {
-    return <AuthScreen onAuthenticate={store.authenticate} />;
+    return (
+      <AuthScreen
+        onAuthenticate={store.authenticate}
+        onGoogleSignIn={store.signInWithGoogle}
+      />
+    );
   }
 
   if (!store.data || !store.activeHomeId) {

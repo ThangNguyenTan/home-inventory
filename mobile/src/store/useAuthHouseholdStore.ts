@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 import { DEFAULT_API_URL } from "../config";
 import {
   decrementItem,
@@ -460,6 +462,97 @@ export function useAuthHouseholdStore(locale: Locale) {
     [apiBase, loadHome],
   );
 
+  const signInWithGoogle = useCallback(
+    async (inviteCode?: string) => {
+      const providersRes = await fetch(`${apiBase}/api/auth/providers`);
+      const providers = (await providersRes.json().catch(() => ({}))) as {
+        google?: boolean;
+      };
+      if (!providers.google) {
+        throw new Error(
+          locale === "vi"
+            ? "Chưa cấu hình Google OAuth. Hãy thêm GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET trên Vercel."
+            : "Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel.",
+        );
+      }
+
+      const redirectUri = Linking.createURL("auth-callback");
+      const params = new URLSearchParams({
+        platform: "mobile",
+        redirectUri,
+      });
+      if (inviteCode && inviteCode.trim()) {
+        params.set("inviteCode", inviteCode.trim().toUpperCase());
+      }
+
+      const startUrl = `${apiBase}/api/auth/google/start?${params.toString()}`;
+      const result = await WebBrowser.openAuthSessionAsync(startUrl, redirectUri);
+      if (result.type !== "success" || !result.url) {
+        throw new Error(
+          locale === "vi"
+            ? "Bạn đã hủy đăng nhập Google."
+            : "Google sign-in was cancelled.",
+        );
+      }
+
+      const parsed = Linking.parse(result.url);
+      const errorParam = parsed.queryParams?.error;
+      if (errorParam) {
+        throw new Error(
+          locale === "vi"
+            ? "Đăng nhập Google chưa thành công."
+            : "Google sign-in failed. Please try again.",
+        );
+      }
+      const exchangeCode =
+        typeof parsed.queryParams?.code === "string"
+          ? parsed.queryParams.code
+          : "";
+      if (!exchangeCode) {
+        throw new Error(
+          locale === "vi"
+            ? "Thiếu mã đăng nhập Google."
+            : "Missing Google sign-in code.",
+        );
+      }
+
+      const exchangeRes = await fetch(`${apiBase}/api/auth/google/exchange`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: exchangeCode }),
+      });
+      const body = (await exchangeRes.json().catch(() => ({}))) as {
+        user?: UserPublic;
+        sessionToken?: string;
+        households?: HouseholdSummary[];
+        pendingInvites?: InvitationInfo[];
+        activeHouseholdId?: string | null;
+        error?: string;
+      };
+      if (!exchangeRes.ok || !body.sessionToken || !body.user) {
+        throw new Error(body.error || "Could not finish Google sign-in.");
+      }
+
+      tokenRef.current = body.sessionToken;
+      setSessionToken(body.sessionToken);
+      setUser(body.user);
+      setHouseholds(body.households ?? []);
+      setPendingInvites(body.pendingInvites ?? []);
+      await AsyncStorage.setItem(SESSION_KEY, body.sessionToken);
+      await AsyncStorage.setItem(USER_KEY, JSON.stringify(body.user));
+
+      const targetHome = body.activeHouseholdId ?? body.households?.[0]?.id ?? null;
+      homeIdRef.current = targetHome;
+      setActiveHomeId(targetHome);
+      if (targetHome) {
+        await AsyncStorage.setItem(ACTIVE_HOME_KEY, targetHome);
+        await loadHome(targetHome, body.sessionToken);
+      }
+      successHaptic();
+    },
+    [apiBase, loadHome, locale],
+  );
+
   const logout = useCallback(async () => {
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
@@ -866,6 +959,7 @@ export function useAuthHouseholdStore(locale: Locale) {
     pendingCount,
     toast,
     authenticate,
+    signInWithGoogle,
     logout,
     stepDown,
     stepUp,

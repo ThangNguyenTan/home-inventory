@@ -139,6 +139,7 @@ All v1 open questions are resolved and recorded in Section 8.
 | **DL-13** | 2026-12-27 | Bilingual EN / VI localization with per-device toggle, browser auto-detect, and Vietnamese font subsets | English-only UI; Server-side URL prefixes | Lets each partner use the app in their preferred language (`EN` or `VI`) with natural household wording and zero extra routing friction. | `Confirmed` |
 | **DL-14** | 2026-12-30 | Native Expo / React Native mobile app under `mobile/` (offline-first `AsyncStorage` + optional live server sync) | WebView wrapper only | Delivers a real native mobile app with haptics, camera/library photo picking, vector QR sharing, instant offline startup, and optional sync with the web/Vercel server. | `Confirmed` |
 | **DL-15** | 2026-12-30 | Neon Postgres (`home-shelf-db`) + scrypt Auth, RBAC (`owner`/`member`), and Invitation codes/QR/links shared by Web & Android APK | Local-only tokens; No accounts | Ensures web (`https://home-shelf-psi.vercel.app`) and the installable Android APK sync reliably in real time with proper account authentication and invitation controls. | `Confirmed` |
+| **DL-16** | 2026-12-30 | Google OAuth 2.0 across Web and Android APK using system browser + single-use mobile exchange code | WebView login; Native-only Google SDK | Works identically across Web and Android with verified email linking, invite-code pass-through, and zero insecure WebView credentials. | `Confirmed` |
 
 ---
 

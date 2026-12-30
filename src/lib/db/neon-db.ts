@@ -6,6 +6,8 @@ import type {
   HouseholdSummary,
   InvitationInfo,
   MemberRole,
+  OAuthExchangeRecord,
+  OAuthStateRecord,
   UserPublic,
   UserRecord,
 } from "@/lib/auth/types";
@@ -17,6 +19,25 @@ const SCHEMA_STATEMENTS = [
     email text unique not null,
     display_name text not null,
     password_hash text not null,
+    google_sub text unique,
+    avatar_url text,
+    created_at timestamptz not null default now()
+  )`,
+  `alter table public.users add column if not exists google_sub text unique`,
+  `alter table public.users add column if not exists avatar_url text`,
+  `create table if not exists public.oauth_states (
+    state text primary key,
+    platform text not null,
+    redirect_uri text,
+    invite_code text,
+    expires_at timestamptz not null,
+    created_at timestamptz not null default now()
+  )`,
+  `create table if not exists public.oauth_exchange_codes (
+    code_hash text primary key,
+    user_id text not null references public.users(id) on delete cascade,
+    active_household_id text,
+    expires_at timestamptz not null,
     created_at timestamptz not null default now()
   )`,
   `create table if not exists public.sessions (
@@ -96,12 +117,21 @@ export class NeonAppDatabase implements AppDatabase {
     email: string;
     displayName: string;
     passwordHash: string;
+    googleSub?: string | null;
+    avatarUrl?: string | null;
   }): Promise<UserRecord> {
     await this.ensureSchema();
     const rows = await this.sql`
-      insert into public.users (id, email, display_name, password_hash)
-      values (${input.id}, ${input.email}, ${input.displayName}, ${input.passwordHash})
-      returning id, email, display_name, password_hash, created_at
+      insert into public.users (id, email, display_name, password_hash, google_sub, avatar_url)
+      values (
+        ${input.id},
+        ${input.email},
+        ${input.displayName},
+        ${input.passwordHash},
+        ${input.googleSub ?? null},
+        ${input.avatarUrl ?? null}
+      )
+      returning id, email, display_name, password_hash, google_sub, avatar_url, created_at
     `;
     const row = rows[0];
     return {
@@ -109,6 +139,8 @@ export class NeonAppDatabase implements AppDatabase {
       email: String(row.email),
       displayName: String(row.display_name),
       passwordHash: String(row.password_hash),
+      googleSub: row.google_sub ? String(row.google_sub) : null,
+      avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
       createdAt: asIso(row.created_at),
     };
   }
@@ -116,7 +148,7 @@ export class NeonAppDatabase implements AppDatabase {
   async getUserByEmail(email: string): Promise<UserRecord | null> {
     await this.ensureSchema();
     const rows = await this.sql`
-      select id, email, display_name, password_hash, created_at
+      select id, email, display_name, password_hash, google_sub, avatar_url, created_at
       from public.users
       where email = ${email}
       limit 1
@@ -128,6 +160,8 @@ export class NeonAppDatabase implements AppDatabase {
       email: String(row.email),
       displayName: String(row.display_name),
       passwordHash: String(row.password_hash),
+      googleSub: row.google_sub ? String(row.google_sub) : null,
+      avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
       createdAt: asIso(row.created_at),
     };
   }
@@ -135,7 +169,7 @@ export class NeonAppDatabase implements AppDatabase {
   async getUserById(userId: string): Promise<UserRecord | null> {
     await this.ensureSchema();
     const rows = await this.sql`
-      select id, email, display_name, password_hash, created_at
+      select id, email, display_name, password_hash, google_sub, avatar_url, created_at
       from public.users
       where id = ${userId}
       limit 1
@@ -147,7 +181,119 @@ export class NeonAppDatabase implements AppDatabase {
       email: String(row.email),
       displayName: String(row.display_name),
       passwordHash: String(row.password_hash),
+      googleSub: row.google_sub ? String(row.google_sub) : null,
+      avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
       createdAt: asIso(row.created_at),
+    };
+  }
+
+  async getUserByGoogleSub(googleSub: string): Promise<UserRecord | null> {
+    await this.ensureSchema();
+    const rows = await this.sql`
+      select id, email, display_name, password_hash, google_sub, avatar_url, created_at
+      from public.users
+      where google_sub = ${googleSub}
+      limit 1
+    `;
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      id: String(row.id),
+      email: String(row.email),
+      displayName: String(row.display_name),
+      passwordHash: String(row.password_hash),
+      googleSub: row.google_sub ? String(row.google_sub) : null,
+      avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
+      createdAt: asIso(row.created_at),
+    };
+  }
+
+  async linkGoogleAccount(
+    userId: string,
+    googleSub: string,
+    avatarUrl: string | null,
+  ): Promise<UserRecord> {
+    await this.ensureSchema();
+    const rows = await this.sql`
+      update public.users
+      set google_sub = ${googleSub},
+          avatar_url = coalesce(${avatarUrl}, avatar_url)
+      where id = ${userId}
+      returning id, email, display_name, password_hash, google_sub, avatar_url, created_at
+    `;
+    const row = rows[0];
+    return {
+      id: String(row.id),
+      email: String(row.email),
+      displayName: String(row.display_name),
+      passwordHash: String(row.password_hash),
+      googleSub: row.google_sub ? String(row.google_sub) : null,
+      avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
+      createdAt: asIso(row.created_at),
+    };
+  }
+
+  async createOAuthState(input: {
+    state: string;
+    platform: "web" | "mobile";
+    redirectUri: string | null;
+    inviteCode: string | null;
+    expiresAt: string;
+  }): Promise<void> {
+    await this.ensureSchema();
+    await this.sql`
+      insert into public.oauth_states (state, platform, redirect_uri, invite_code, expires_at)
+      values (${input.state}, ${input.platform}, ${input.redirectUri}, ${input.inviteCode}, ${input.expiresAt})
+    `;
+  }
+
+  async consumeOAuthState(state: string): Promise<OAuthStateRecord | null> {
+    await this.ensureSchema();
+    const rows = await this.sql`
+      delete from public.oauth_states
+      where state = ${state}
+      returning platform, redirect_uri, invite_code, expires_at
+    `;
+    const row = rows[0];
+    if (!row) return null;
+    if (Date.parse(asIso(row.expires_at)) <= Date.now()) return null;
+    return {
+      platform: row.platform === "mobile" ? "mobile" : "web",
+      redirectUri: row.redirect_uri ? String(row.redirect_uri) : null,
+      inviteCode: row.invite_code ? String(row.invite_code) : null,
+    };
+  }
+
+  async createOAuthExchangeCode(input: {
+    codeHash: string;
+    userId: string;
+    activeHouseholdId: string | null;
+    expiresAt: string;
+  }): Promise<void> {
+    await this.ensureSchema();
+    await this.sql`
+      insert into public.oauth_exchange_codes (code_hash, user_id, active_household_id, expires_at)
+      values (${input.codeHash}, ${input.userId}, ${input.activeHouseholdId}, ${input.expiresAt})
+    `;
+  }
+
+  async consumeOAuthExchangeCode(
+    codeHash: string,
+  ): Promise<OAuthExchangeRecord | null> {
+    await this.ensureSchema();
+    const rows = await this.sql`
+      delete from public.oauth_exchange_codes
+      where code_hash = ${codeHash}
+      returning user_id, active_household_id, expires_at
+    `;
+    const row = rows[0];
+    if (!row) return null;
+    if (Date.parse(asIso(row.expires_at)) <= Date.now()) return null;
+    return {
+      userId: String(row.user_id),
+      activeHouseholdId: row.active_household_id
+        ? String(row.active_household_id)
+        : null,
     };
   }
 
@@ -167,7 +313,7 @@ export class NeonAppDatabase implements AppDatabase {
   async getUserBySessionHash(tokenHash: string): Promise<UserPublic | null> {
     await this.ensureSchema();
     const rows = await this.sql`
-      select u.id, u.email, u.display_name, u.created_at
+      select u.id, u.email, u.display_name, u.avatar_url, u.created_at
       from public.sessions s
       join public.users u on u.id = s.user_id
       where s.token_hash = ${tokenHash}
@@ -180,6 +326,7 @@ export class NeonAppDatabase implements AppDatabase {
       id: String(row.id),
       email: String(row.email),
       displayName: String(row.display_name),
+      avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
       createdAt: asIso(row.created_at),
     };
   }
