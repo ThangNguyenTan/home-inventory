@@ -5,6 +5,8 @@ export type Locale = "en" | "vi";
 export interface Messages {
   appName: string;
   switchLanguageAria: string;
+  switchToDarkAria: string;
+  switchToLightAria: string;
   // Welcome screen
   openingSaved: string;
   sharedBadge: string;
@@ -152,6 +154,8 @@ export const MESSAGES: Record<Locale, Messages> = {
   en: {
     appName: "Home Shelf",
     switchLanguageAria: "Switch language to Vietnamese",
+    switchToDarkAria: "Switch to dark mode",
+    switchToLightAria: "Switch to light mode",
     openingSaved: "Opening your Home Shelf...",
     sharedBadge: "Shared home list, no password",
     welcomeSubtitle:
@@ -294,6 +298,8 @@ export const MESSAGES: Record<Locale, Messages> = {
   vi: {
     appName: "Home Shelf",
     switchLanguageAria: "Chuyển ngôn ngữ sang tiếng Anh",
+    switchToDarkAria: "Chuyển sang chế độ tối",
+    switchToLightAria: "Chuyển sang chế độ sáng",
     openingSaved: "Đang mở Home Shelf của nhà mình...",
     sharedBadge: "Danh sách chung, không cần mật khẩu",
     welcomeSubtitle:

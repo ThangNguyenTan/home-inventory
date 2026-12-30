@@ -120,7 +120,7 @@ function BuyRow({
 
   return (
     <li className="rounded-2xl bg-card border border-border p-3.5 flex items-center gap-3.5">
-      <div className="w-12 h-12 shrink-0 rounded-xl bg-canvas border border-border flex items-center justify-center overflow-hidden">
+      <div className="w-12 h-12 shrink-0 rounded-xl bg-icon-tile border border-border flex items-center justify-center overflow-hidden">
         {item.photoDataUrl ? (
           <img
             src={item.photoDataUrl}

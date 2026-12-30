@@ -2,7 +2,6 @@ import React, { useMemo } from "react";
 import { View } from "react-native";
 import QRCode from "qrcode";
 import Svg, { Rect } from "react-native-svg";
-import { COLORS } from "../theme/tokens";
 
 export function QrMatrix({ value, size = 196 }: { value: string; size?: number }) {
   const modules = useMemo(() => {
@@ -24,13 +23,13 @@ export function QrMatrix({ value, size = 196 }: { value: string; size?: number }
   const viewBoxSize = modules.count + padding * 2;
 
   return (
-    <View style={{ width: size, height: size, backgroundColor: COLORS.white }}>
+    <View style={{ width: size, height: size, backgroundColor: "#FFFFFF" }}>
       <Svg
         width={size}
         height={size}
         viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
       >
-        <Rect x={0} y={0} width={viewBoxSize} height={viewBoxSize} fill={COLORS.white} />
+        <Rect x={0} y={0} width={viewBoxSize} height={viewBoxSize} fill="#FFFFFF" />
         {modules.cells.map((cell) => (
           <Rect
             key={`${cell.x}-${cell.y}`}
@@ -38,7 +37,7 @@ export function QrMatrix({ value, size = 196 }: { value: string; size?: number }
             y={cell.y + padding}
             width={1}
             height={1}
-            fill={COLORS.ink}
+            fill="#231F1C"
           />
         ))}
       </Svg>

@@ -216,7 +216,7 @@ export function ItemEditorSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-scrim"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -290,7 +290,7 @@ export function ItemEditorSheet({
                     aria-pressed={selected}
                     className={`min-h-11 px-4 rounded-xl border text-sm font-semibold transition ${
                       selected
-                        ? "bg-ink text-white border-ink"
+                        ? "bg-ink text-ink-inverse border-ink"
                         : "bg-card text-ink-muted border-border hover:text-ink"
                     }`}
                   >
@@ -315,7 +315,7 @@ export function ItemEditorSheet({
                 <button
                   type="button"
                   onClick={() => void handleAddRoomClick()}
-                  className="min-h-11 px-4 rounded-xl bg-ink text-white text-sm font-semibold"
+                  className="min-h-11 px-4 rounded-xl bg-ink text-ink-inverse text-sm font-semibold"
                 >
                   {t.add}
                 </button>
@@ -388,7 +388,9 @@ export function ItemEditorSheet({
                         : "bg-card border-border hover:border-border-strong"
                     }`}
                   >
-                    <HouseholdIcon icon={iconId} className="w-7 h-7" />
+                    <div className="w-9 h-9 rounded-lg bg-icon-tile flex items-center justify-center">
+                      <HouseholdIcon icon={iconId} className="w-7 h-7" />
+                    </div>
                     <span className="text-[10px] font-medium text-ink-muted truncate max-w-full">
                       {iconLabels[iconId]}
                     </span>
@@ -409,7 +411,7 @@ export function ItemEditorSheet({
                 aria-pressed={trackingMode === "count"}
                 className={`min-h-12 px-3 rounded-xl border text-sm font-semibold transition ${
                   trackingMode === "count"
-                    ? "bg-ink text-white border-ink"
+                    ? "bg-ink text-ink-inverse border-ink"
                     : "bg-card text-ink-muted border-border"
                 }`}
               >
@@ -421,7 +423,7 @@ export function ItemEditorSheet({
                 aria-pressed={trackingMode === "level"}
                 className={`min-h-12 px-3 rounded-xl border text-sm font-semibold transition ${
                   trackingMode === "level"
-                    ? "bg-ink text-white border-ink"
+                    ? "bg-ink text-ink-inverse border-ink"
                     : "bg-card text-ink-muted border-border"
                 }`}
               >

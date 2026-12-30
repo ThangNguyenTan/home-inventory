@@ -15,7 +15,8 @@ import type { HouseholdItem } from "../domain/types";
 import { useLocale } from "../i18n/LocaleContext";
 import { formatMessage, getLocalizedRoomName } from "../i18n/translations";
 import { useAuthHouseholdStore } from "../store/useAuthHouseholdStore";
-import { COLORS, RADIUS } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeContext";
+import { RADIUS, type ThemeColors } from "../theme/tokens";
 import { AuthScreen } from "../components/AuthScreen";
 import {
   BasketNavIcon,
@@ -27,6 +28,7 @@ import {
 import { ItemCard } from "../components/ItemCard";
 import { ItemEditorModal } from "../components/ItemEditorModal";
 import { LanguageToggle } from "../components/LanguageToggle";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { MembersInviteModal } from "../components/MembersInviteModal";
 import { ToBuyView } from "../components/ToBuyView";
 import { UndoToast } from "../components/UndoToast";
@@ -38,6 +40,8 @@ const FILTER_BUY = "need-to-buy";
 export function HomeShelfApp() {
   const insets = useSafeAreaInsets();
   const { locale, t } = useLocale();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const isVi = locale === "vi";
   const store = useAuthHouseholdStore(locale);
 
@@ -75,7 +79,7 @@ export function HomeShelfApp() {
   if (store.hydrating) {
     return (
       <View style={styles.loadingScreen}>
-        <ActivityIndicator size="large" color={COLORS.accent} />
+        <ActivityIndicator size="large" color={colors.accent} />
         <Text style={styles.loadingText}>{t.openingSaved}</Text>
       </View>
     );
@@ -173,14 +177,14 @@ export function HomeShelfApp() {
               }}
               style={styles.addItemBtn}
             >
-              <PlusIcon size={17} color={COLORS.white} />
+              <PlusIcon size={17} color={colors.white} />
               <Text style={styles.addItemText}>{t.addItem}</Text>
             </Pressable>
             <Pressable
               onPress={() => setShowRoomAdder((prev) => !prev)}
               style={styles.addRoomBtn}
             >
-              <PlusIcon size={17} color={COLORS.ink} />
+              <PlusIcon size={17} color={colors.ink} />
               <Text style={styles.addRoomText}>{t.addRoom}</Text>
             </Pressable>
           </View>
@@ -192,7 +196,7 @@ export function HomeShelfApp() {
                   value={roomInput}
                   onChangeText={setRoomInput}
                   placeholder={t.roomNamePlaceholder}
-                  placeholderTextColor={COLORS.inkMuted}
+                  placeholderTextColor={colors.inkMuted}
                   style={styles.roomInput}
                 />
                 <Pressable
@@ -218,6 +222,7 @@ export function HomeShelfApp() {
             label={t.filterAll}
             selected={selectedRoom === FILTER_ALL}
             onPress={() => setSelectedRoom(FILTER_ALL)}
+            styles={styles}
           />
           <FilterChip
             label={
@@ -227,6 +232,7 @@ export function HomeShelfApp() {
             }
             selected={selectedRoom === FILTER_BUY}
             onPress={() => setSelectedRoom(FILTER_BUY)}
+            styles={styles}
           />
           {data.rooms.map((room) => (
             <FilterChip
@@ -234,6 +240,7 @@ export function HomeShelfApp() {
               label={roomNames[room.id] ?? room.name}
               selected={selectedRoom === room.id}
               onPress={() => setSelectedRoom(room.id)}
+              styles={styles}
             />
           ))}
         </ScrollView>
@@ -263,6 +270,7 @@ export function HomeShelfApp() {
         </View>
 
         <View style={styles.headerActions}>
+          <ThemeToggle />
           <LanguageToggle />
           <Pressable
             onPress={() => setPeopleOpen(true)}
@@ -270,7 +278,7 @@ export function HomeShelfApp() {
             accessibilityLabel={isVi ? "Người nhà và mời thêm" : "People and invites"}
             style={styles.headerBtn}
           >
-            <ShareIcon size={17} color={COLORS.ink} />
+            <ShareIcon size={17} color={colors.ink} />
           </Pressable>
           <Pressable
             onPress={() => {
@@ -286,7 +294,7 @@ export function HomeShelfApp() {
           >
             <SlidersIcon
               size={16}
-              color={organizeMode ? COLORS.white : COLORS.ink}
+              color={organizeMode ? colors.inkInverse : colors.ink}
             />
             <Text
               style={[
@@ -400,7 +408,7 @@ export function HomeShelfApp() {
         >
           <HomeNavIcon
             size={21}
-            color={tab === "home" ? COLORS.accent : COLORS.inkMuted}
+            color={tab === "home" ? colors.accent : colors.inkMuted}
           />
           <Text
             style={[
@@ -423,7 +431,7 @@ export function HomeShelfApp() {
         >
           <BasketNavIcon
             size={21}
-            color={tab === "buy" ? COLORS.accent : COLORS.inkMuted}
+            color={tab === "buy" ? colors.accent : colors.inkMuted}
           />
           <Text
             style={[
@@ -481,17 +489,19 @@ export function HomeShelfApp() {
 }
 
 function ItemSpacer() {
-  return <View style={styles.itemSpacer} />;
+  return <View style={{ height: 10 }} />;
 }
 
 function FilterChip({
   label,
   selected,
   onPress,
+  styles,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
+  styles: ReturnType<typeof createStyles>;
 }) {
   return (
     <Pressable
@@ -507,23 +517,24 @@ function FilterChip({
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   loadingScreen: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 24,
     gap: 12,
   },
-  loadingText: { fontSize: 14, color: COLORS.inkMuted },
-  screen: { flex: 1, backgroundColor: COLORS.canvas },
+  loadingText: { fontSize: 14, color: colors.inkMuted },
+  screen: { flex: 1, backgroundColor: colors.canvas },
   header: {
     paddingHorizontal: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-    backgroundColor: COLORS.canvas,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -533,13 +544,13 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
     letterSpacing: -0.3,
   },
   syncNote: {
     fontSize: 11,
     fontWeight: "600",
-    color: COLORS.lowInk,
+    color: colors.lowInk,
     marginTop: 2,
   },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -547,9 +558,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -557,23 +568,23 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 11,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
   },
-  organizeBtnActive: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
-  organizeBtnText: { fontSize: 12, fontWeight: "700", color: COLORS.ink },
-  organizeBtnTextActive: { color: COLORS.white },
+  organizeBtnActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  organizeBtnText: { fontSize: 12, fontWeight: "700", color: colors.ink },
+  organizeBtnTextActive: { color: colors.inkInverse },
   listContent: { paddingHorizontal: 16, paddingTop: 14 },
   listHeader: { gap: 12, marginBottom: 14 },
   itemSpacer: { height: 12 },
   inviteBanner: {
-    backgroundColor: COLORS.plentyBg,
+    backgroundColor: colors.plentyBg,
     borderWidth: 1,
-    borderColor: COLORS.plentyBorder,
+    borderColor: colors.plentyBorder,
     borderRadius: RADIUS.lg,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -586,20 +597,20 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: "700",
-    color: COLORS.plentyInk,
+    color: colors.plentyInk,
   },
   inviteAcceptBtn: {
     minHeight: 38,
     paddingHorizontal: 14,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.plentyDot,
+    backgroundColor: colors.plentyDot,
     justifyContent: "center",
   },
-  inviteAcceptText: { color: COLORS.white, fontSize: 12, fontWeight: "700" },
+  inviteAcceptText: { color: colors.white, fontSize: 12, fontWeight: "700" },
   summaryBanner: {
     minHeight: 50,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.accentSoft,
+    backgroundColor: colors.accentSoft,
     borderWidth: 1,
     borderColor: "rgba(200,90,50,0.28)",
     paddingHorizontal: 14,
@@ -609,95 +620,95 @@ const styles = StyleSheet.create({
   },
   bannerPressed: { opacity: 0.85 },
   summaryLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
-  summaryDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: COLORS.accent },
-  summaryText: { fontSize: 14, fontWeight: "700", color: COLORS.ink },
-  summaryLink: { fontSize: 12, fontWeight: "700", color: COLORS.accent },
+  summaryDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent },
+  summaryText: { fontSize: 14, fontWeight: "700", color: colors.ink },
+  summaryLink: { fontSize: 12, fontWeight: "700", color: colors.accent },
   organizeBox: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.lg,
     padding: 12,
     gap: 10,
   },
-  organizeHint: { fontSize: 12, fontWeight: "600", color: COLORS.inkMuted },
+  organizeHint: { fontSize: 12, fontWeight: "600", color: colors.inkMuted },
   organizeBtns: { flexDirection: "row", gap: 8 },
   addItemBtn: {
     flex: 1,
     minHeight: 48,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-  addItemText: { color: COLORS.white, fontSize: 14, fontWeight: "700" },
+  addItemText: { color: colors.white, fontSize: 14, fontWeight: "700" },
   addRoomBtn: {
     flex: 1,
     minHeight: 48,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-  addRoomText: { color: COLORS.ink, fontSize: 14, fontWeight: "600" },
+  addRoomText: { color: colors.ink, fontSize: 14, fontWeight: "600" },
   roomForm: { gap: 6 },
   roomRow: { flexDirection: "row", gap: 8 },
   roomInput: {
     flex: 1,
     minHeight: 44,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: 12,
     fontSize: 14,
-    color: COLORS.ink,
+    color: colors.ink,
   },
   saveRoomBtn: {
     minHeight: 44,
     paddingHorizontal: 16,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.ink,
+    backgroundColor: colors.ink,
     justifyContent: "center",
     alignItems: "center",
   },
-  saveRoomText: { color: COLORS.white, fontSize: 14, fontWeight: "600" },
-  roomError: { fontSize: 12, color: COLORS.outInk, fontWeight: "600" },
+  saveRoomText: { color: colors.inkInverse, fontSize: 14, fontWeight: "600" },
+  roomError: { fontSize: 12, color: colors.outInk, fontWeight: "600" },
   filterStrip: { gap: 8, paddingRight: 8 },
   chip: {
     minHeight: 40,
     paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
   },
-  chipActive: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
-  chipText: { fontSize: 13, fontWeight: "600", color: COLORS.inkMuted },
-  chipTextActive: { color: COLORS.white },
+  chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 13, fontWeight: "600", color: colors.inkMuted },
+  chipTextActive: { color: colors.inkInverse },
   emptyCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.lg,
     paddingVertical: 36,
     paddingHorizontal: 22,
     alignItems: "center",
     gap: 10,
   },
-  emptyTitle: { fontSize: 22, fontWeight: "700", color: COLORS.ink },
+  emptyTitle: { fontSize: 22, fontWeight: "700", color: colors.ink },
   emptyBody: {
     fontSize: 14,
     lineHeight: 20,
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
     textAlign: "center",
     marginBottom: 6,
   },
@@ -705,31 +716,31 @@ const styles = StyleSheet.create({
     width: "100%",
     minHeight: 48,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 20,
   },
-  emptyPrimaryText: { color: COLORS.white, fontSize: 14, fontWeight: "700" },
+  emptyPrimaryText: { color: colors.white, fontSize: 14, fontWeight: "700" },
   emptySecondaryBtn: {
     width: "100%",
     minHeight: 46,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
   },
-  emptySecondaryText: { color: COLORS.ink, fontSize: 14, fontWeight: "600" },
+  emptySecondaryText: { color: colors.ink, fontSize: 14, fontWeight: "600" },
   tabBar: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
     paddingTop: 8,
     paddingHorizontal: 14,
     flexDirection: "row",
@@ -747,19 +758,20 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
   },
   tabBtnActive: {
-    backgroundColor: COLORS.accentSoft,
+    backgroundColor: colors.accentSoft,
     borderColor: "rgba(200,90,50,0.28)",
   },
-  tabText: { fontSize: 14, fontWeight: "600", color: COLORS.inkMuted },
-  tabTextActive: { color: COLORS.accent, fontWeight: "700" },
+  tabText: { fontSize: 14, fontWeight: "600", color: colors.inkMuted },
+  tabTextActive: { color: colors.accent, fontWeight: "700" },
   tabBadge: {
     minWidth: 22,
     height: 22,
     paddingHorizontal: 6,
     borderRadius: 11,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
   },
-  tabBadgeText: { color: COLORS.white, fontSize: 12, fontWeight: "700" },
-});
+  tabBadgeText: { color: colors.white, fontSize: 12, fontWeight: "700" },
+  });
+}

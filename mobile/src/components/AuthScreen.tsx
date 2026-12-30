@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -12,9 +12,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { useLocale } from "../i18n/LocaleContext";
-import { COLORS, RADIUS } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeContext";
+import { RADIUS, type ThemeColors } from "../theme/tokens";
 import { HouseholdIcon } from "./HouseholdIcons";
 import { LanguageToggle } from "./LanguageToggle";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface AuthScreenProps {
   onAuthenticate: (
@@ -54,6 +56,8 @@ function GoogleMark() {
 
 export function AuthScreen({ onAuthenticate, onGoogleSignIn }: AuthScreenProps) {
   const { locale, t } = useLocale();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const isVi = locale === "vi";
 
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -126,7 +130,10 @@ export function AuthScreen({ onAuthenticate, onGoogleSignIn }: AuthScreenProps) 
                   {isVi ? "Đồng bộ web và điện thoại" : "Synced with web app"}
                 </Text>
               </View>
-              <LanguageToggle />
+              <View style={styles.headerToggles}>
+                <ThemeToggle />
+                <LanguageToggle />
+              </View>
             </View>
 
             <Text style={styles.title}>{t.appName}</Text>
@@ -134,15 +141,21 @@ export function AuthScreen({ onAuthenticate, onGoogleSignIn }: AuthScreenProps) 
 
             <View style={styles.previewRow}>
               <View style={styles.previewCard}>
-                <HouseholdIcon icon="toothpaste" size={34} />
+                <View style={styles.previewIconWrap}>
+                  <HouseholdIcon icon="toothpaste" size={32} />
+                </View>
                 <Text style={styles.previewName}>{t.previewToothpaste}</Text>
               </View>
               <View style={styles.previewCard}>
-                <HouseholdIcon icon="tissues" size={34} />
+                <View style={styles.previewIconWrap}>
+                  <HouseholdIcon icon="tissues" size={32} />
+                </View>
                 <Text style={styles.previewName}>{t.previewTissues}</Text>
               </View>
               <View style={styles.previewCard}>
-                <HouseholdIcon icon="toothbrush" size={34} />
+                <View style={styles.previewIconWrap}>
+                  <HouseholdIcon icon="toothbrush" size={32} />
+                </View>
                 <Text style={styles.previewName}>{t.previewBrushes}</Text>
               </View>
             </View>
@@ -226,7 +239,7 @@ export function AuthScreen({ onAuthenticate, onGoogleSignIn }: AuthScreenProps) 
                   value={displayName}
                   onChangeText={setDisplayName}
                   placeholder={isVi ? "Ví dụ: Minh" : "Your name"}
-                  placeholderTextColor={COLORS.inkMuted}
+                  placeholderTextColor={colors.inkMuted}
                   style={styles.input}
                 />
               </View>
@@ -238,7 +251,7 @@ export function AuthScreen({ onAuthenticate, onGoogleSignIn }: AuthScreenProps) 
                 value={email}
                 onChangeText={setEmail}
                 placeholder="name@example.com"
-                placeholderTextColor={COLORS.inkMuted}
+                placeholderTextColor={colors.inkMuted}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoCorrect={false}
@@ -252,7 +265,7 @@ export function AuthScreen({ onAuthenticate, onGoogleSignIn }: AuthScreenProps) 
                 value={password}
                 onChangeText={setPassword}
                 placeholder={isVi ? "Tối thiểu 6 ký tự" : "At least 6 characters"}
-                placeholderTextColor={COLORS.inkMuted}
+                placeholderTextColor={colors.inkMuted}
                 secureTextEntry
                 autoCapitalize="none"
                 style={styles.input}
@@ -268,7 +281,7 @@ export function AuthScreen({ onAuthenticate, onGoogleSignIn }: AuthScreenProps) 
                   value={inviteCode}
                   onChangeText={(v) => setInviteCode(v.toUpperCase())}
                   placeholder="ABCD-EFGH"
-                  placeholderTextColor={COLORS.inkMuted}
+                  placeholderTextColor={colors.inkMuted}
                   autoCapitalize="characters"
                   autoCorrect={false}
                   style={styles.input}
@@ -306,9 +319,25 @@ export function AuthScreen({ onAuthenticate, onGoogleSignIn }: AuthScreenProps) 
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    headerToggles: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    previewIconWrap: {
+      width: 44,
+      height: 44,
+      borderRadius: RADIUS.md,
+      backgroundColor: colors.iconTile,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
   flex: { flex: 1 },
-  safeArea: { flex: 1, backgroundColor: COLORS.canvas },
+  safeArea: { flex: 1, backgroundColor: colors.canvas },
   scrollContent: {
     flexGrow: 1,
     justifyContent: "space-between",
@@ -329,33 +358,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   badgeDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: COLORS.plentyDot,
+    backgroundColor: colors.plentyDot,
   },
   badgeText: {
     fontSize: 12,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   title: {
     marginTop: 22,
     fontSize: 36,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
     letterSpacing: -0.5,
   },
   subtitle: {
     marginTop: 8,
     fontSize: 15,
     lineHeight: 22,
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   previewRow: {
     marginTop: 18,
@@ -364,10 +393,10 @@ const styles = StyleSheet.create({
   },
   previewCard: {
     flex: 1,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingVertical: 12,
     paddingHorizontal: 6,
     alignItems: "center",
@@ -376,34 +405,34 @@ const styles = StyleSheet.create({
   previewName: {
     fontSize: 11,
     fontWeight: "600",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   card: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: RADIUS.xl,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     padding: 18,
     gap: 12,
   },
   googleBtn: {
     minHeight: 52,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1.5,
-    borderColor: COLORS.borderStrong,
+    borderColor: colors.borderStrong,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
   },
   googlePressed: {
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
   },
   googleText: {
     fontSize: 15,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   dividerRow: {
     flexDirection: "row",
@@ -413,18 +442,18 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   dividerText: {
     fontSize: 12,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   segment: {
     flexDirection: "row",
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.md,
     padding: 4,
     gap: 4,
@@ -437,28 +466,28 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   segBtnActive: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   segText: {
     fontSize: 14,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   segTextActive: {
-    color: COLORS.ink,
+    color: colors.ink,
     fontWeight: "700",
   },
   errorBox: {
-    backgroundColor: COLORS.outBg,
+    backgroundColor: colors.outBg,
     borderWidth: 1,
-    borderColor: COLORS.outBorder,
+    borderColor: colors.outBorder,
     borderRadius: RADIUS.md,
     padding: 10,
   },
   errorText: {
-    color: COLORS.outInk,
+    color: colors.outInk,
     fontSize: 13,
     fontWeight: "600",
   },
@@ -468,35 +497,36 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: "700",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   input: {
     minHeight: 48,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: 14,
     fontSize: 16,
-    color: COLORS.ink,
+    color: colors.ink,
   },
   submitBtn: {
     marginTop: 4,
     minHeight: 52,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     justifyContent: "center",
     alignItems: "center",
   },
   submitPressed: {
-    backgroundColor: COLORS.accentHover,
+    backgroundColor: colors.accentHover,
   },
   submitText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 16,
     fontWeight: "700",
   },
   disabled: {
     opacity: 0.6,
   },
-});
+  });
+}

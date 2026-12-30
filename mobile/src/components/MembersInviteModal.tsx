@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -20,7 +20,8 @@ import type {
   MemberRole,
   UserPublic,
 } from "../store/useAuthHouseholdStore";
-import { COLORS, RADIUS } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeContext";
+import { RADIUS, type ThemeColors } from "../theme/tokens";
 import { CheckIcon, CloseIcon, CopyIcon, TrashIcon } from "./HouseholdIcons";
 import { QrMatrix } from "./QrMatrix";
 
@@ -66,6 +67,8 @@ export function MembersInviteModal({
   onLogout,
 }: MembersInviteModalProps) {
   const { locale, t } = useLocale();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const isVi = locale === "vi";
 
   const [inviteEmail, setInviteEmail] = useState("");
@@ -161,7 +164,7 @@ export function MembersInviteModal({
             accessibilityLabel={t.close}
             style={styles.closeBtn}
           >
-            <CloseIcon size={20} color={COLORS.ink} />
+            <CloseIcon size={20} color={colors.ink} />
           </Pressable>
         </View>
 
@@ -237,7 +240,7 @@ export function MembersInviteModal({
                       }}
                       style={styles.iconBtn}
                     >
-                      <TrashIcon size={16} color={COLORS.outInk} />
+                      <TrashIcon size={16} color={colors.outInk} />
                     </Pressable>
                   </View>
                 ) : (
@@ -266,7 +269,7 @@ export function MembersInviteModal({
                 placeholder={
                   isVi ? "Email người nhận (tùy chọn)" : "Partner email (optional)"
                 }
-                placeholderTextColor={COLORS.inkMuted}
+                placeholderTextColor={colors.inkMuted}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 style={styles.input}
@@ -324,9 +327,9 @@ export function MembersInviteModal({
                   <View style={styles.shareBtnRow}>
                     <Pressable onPress={() => void handleCopy()} style={styles.darkBtn}>
                       {copied ? (
-                        <CheckIcon size={16} color={COLORS.white} />
+                        <CheckIcon size={16} color={colors.white} />
                       ) : (
-                        <CopyIcon size={16} color={COLORS.white} />
+                        <CopyIcon size={16} color={colors.white} />
                       )}
                       <Text style={styles.darkBtnText}>
                         {copied
@@ -382,7 +385,7 @@ export function MembersInviteModal({
                 value={joinCode}
                 onChangeText={(v) => setJoinCode(v.toUpperCase())}
                 placeholder="ABCD-EFGH"
-                placeholderTextColor={COLORS.inkMuted}
+                placeholderTextColor={colors.inkMuted}
                 autoCapitalize="characters"
                 style={[styles.input, styles.flex]}
               />
@@ -409,7 +412,7 @@ export function MembersInviteModal({
                   value={newHomeName}
                   onChangeText={setNewHomeName}
                   placeholder={isVi ? "Tên nhà mới" : "Home name"}
-                  placeholderTextColor={COLORS.inkMuted}
+                  placeholderTextColor={colors.inkMuted}
                   style={[styles.input, styles.flex]}
                 />
                 <Pressable onPress={() => void handleNewHome()} style={styles.primarySmall}>
@@ -460,9 +463,10 @@ export function MembersInviteModal({
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   flex: { flex: 1 },
-  container: { flex: 1, backgroundColor: COLORS.canvas },
+  container: { flex: 1, backgroundColor: colors.canvas },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -471,17 +475,17 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
-  title: { fontSize: 21, fontWeight: "700", color: COLORS.ink },
-  subtitle: { fontSize: 12, color: COLORS.inkMuted, marginTop: 2 },
+  title: { fontSize: 21, fontWeight: "700", color: colors.ink },
+  subtitle: { fontSize: 12, color: colors.inkMuted, marginTop: 2 },
   closeBtn: {
     width: 44,
     height: 44,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -492,17 +496,17 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   errorBox: {
-    backgroundColor: COLORS.outBg,
+    backgroundColor: colors.outBg,
     borderWidth: 1,
-    borderColor: COLORS.outBorder,
+    borderColor: colors.outBorder,
     borderRadius: RADIUS.md,
     padding: 12,
   },
-  errorText: { color: COLORS.outInk, fontSize: 13, fontWeight: "600" },
+  errorText: { color: colors.outInk, fontSize: 13, fontWeight: "600" },
   card: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.lg,
     padding: 14,
     gap: 10,
@@ -512,60 +516,60 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  cardTitle: { fontSize: 14, fontWeight: "700", color: COLORS.ink },
+  cardTitle: { fontSize: 14, fontWeight: "700", color: colors.ink },
   rolePill: {
-    backgroundColor: COLORS.accentSoft,
+    backgroundColor: colors.accentSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
   },
-  rolePillText: { fontSize: 11, fontWeight: "700", color: COLORS.accent },
+  rolePillText: { fontSize: 11, fontWeight: "700", color: colors.accent },
   memberRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 8,
   },
   memberInfo: { flex: 1, minWidth: 0 },
-  memberName: { fontSize: 14, fontWeight: "600", color: COLORS.ink },
-  memberEmail: { fontSize: 12, color: COLORS.inkMuted },
+  memberName: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  memberEmail: { fontSize: 12, color: colors.inkMuted },
   memberActions: { flexDirection: "row", alignItems: "center", gap: 6 },
   smallBtn: {
     minHeight: 34,
     paddingHorizontal: 10,
     borderRadius: RADIUS.sm,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
   },
-  smallBtnText: { fontSize: 12, fontWeight: "600", color: COLORS.ink },
+  smallBtnText: { fontSize: 12, fontWeight: "600", color: colors.ink },
   iconBtn: {
     width: 34,
     height: 34,
     borderRadius: RADIUS.sm,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  roleStatic: { fontSize: 12, fontWeight: "600", color: COLORS.inkMuted },
+  roleStatic: { fontSize: 12, fontWeight: "600", color: colors.inkMuted },
   input: {
     minHeight: 46,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: 12,
     fontSize: 14,
-    color: COLORS.ink,
+    color: colors.ink,
   },
   roleToggleRow: { flexDirection: "row", gap: 8 },
   roleOpt: {
@@ -573,18 +577,18 @@ const styles = StyleSheet.create({
     minHeight: 42,
     borderRadius: RADIUS.md,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.canvas,
+    borderColor: colors.border,
+    backgroundColor: colors.canvas,
     alignItems: "center",
     justifyContent: "center",
   },
-  roleOptActive: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
-  roleOptText: { fontSize: 13, fontWeight: "600", color: COLORS.inkMuted },
-  roleOptTextActive: { color: COLORS.white },
+  roleOptActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  roleOptText: { fontSize: 13, fontWeight: "600", color: colors.inkMuted },
+  roleOptTextActive: { color: colors.inkInverse },
   primaryBtn: {
     minHeight: 48,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -592,29 +596,29 @@ const styles = StyleSheet.create({
     minHeight: 46,
     paddingHorizontal: 16,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     justifyContent: "center",
     alignItems: "center",
   },
-  primaryText: { color: COLORS.white, fontSize: 14, fontWeight: "700" },
+  primaryText: { color: colors.white, fontSize: 14, fontWeight: "700" },
   qrSection: {
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
     alignItems: "center",
     gap: 10,
   },
   qrWrap: {
     padding: 10,
-    backgroundColor: COLORS.card,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.md,
   },
   codeText: {
     fontSize: 20,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
     letterSpacing: 2,
   },
   shareBtnRow: { flexDirection: "row", gap: 8, width: "100%" },
@@ -623,55 +627,56 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 14,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.ink,
+    backgroundColor: colors.ink,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-  darkBtnText: { color: COLORS.white, fontSize: 13, fontWeight: "700" },
+  darkBtnText: { color: colors.inkInverse, fontSize: 13, fontWeight: "700" },
   outlineBtn: {
     flex: 1,
     minHeight: 44,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  outlineBtnText: { color: COLORS.ink, fontSize: 13, fontWeight: "700" },
+  outlineBtnText: { color: colors.ink, fontSize: 13, fontWeight: "700" },
   invRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingTop: 6,
   },
-  invMeta: { fontSize: 12, color: COLORS.inkMuted, fontWeight: "600" },
-  revokeText: { fontSize: 12, color: COLORS.outInk, fontWeight: "700" },
+  invMeta: { fontSize: 12, color: colors.inkMuted, fontWeight: "600" },
+  revokeText: { fontSize: 12, color: colors.outInk, fontWeight: "700" },
   inlineRow: { flexDirection: "row", gap: 8 },
-  accentLink: { fontSize: 12, fontWeight: "700", color: COLORS.accent },
+  accentLink: { fontSize: 12, fontWeight: "700", color: colors.accent },
   homesWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   homeChip: {
     minHeight: 40,
     paddingHorizontal: 14,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
   },
-  homeChipActive: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
-  homeChipText: { fontSize: 13, fontWeight: "600", color: COLORS.ink },
-  homeChipTextActive: { color: COLORS.white },
+  homeChipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  homeChipText: { fontSize: 13, fontWeight: "600", color: colors.ink },
+  homeChipTextActive: { color: colors.inkInverse },
   logoutBtn: {
     minHeight: 48,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
   },
-  logoutText: { color: COLORS.outInk, fontSize: 14, fontWeight: "700" },
-});
+  logoutText: { color: colors.outInk, fontSize: 14, fontWeight: "700" },
+  });
+}

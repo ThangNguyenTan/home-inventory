@@ -68,7 +68,7 @@ export function ItemCard({
   return (
     <article className="rounded-2xl bg-card border border-border p-4 transition-colors">
       <div className="flex items-center gap-3.5">
-        <div className="w-14 h-14 shrink-0 rounded-xl bg-canvas border border-border flex items-center justify-center overflow-hidden">
+        <div className="w-14 h-14 shrink-0 rounded-xl bg-icon-tile border border-border flex items-center justify-center overflow-hidden">
           {item.photoDataUrl ? (
             <img
               src={item.photoDataUrl}

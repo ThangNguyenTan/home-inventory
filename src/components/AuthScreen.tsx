@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { HouseholdIcon } from "./icons/HouseholdIcons";
 import { LanguageToggle } from "./LanguageToggle";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface AuthScreenProps {
   initialInviteCode?: string;
@@ -139,7 +140,10 @@ export function AuthScreen({ initialInviteCode = "", onSuccess }: AuthScreenProp
               {isVi ? "Đồng bộ web và điện thoại" : "Synced across web and mobile"}
             </span>
           </div>
-          <LanguageToggle />
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
         </div>
 
         <h1 className="mt-6 font-display text-4xl leading-tight font-semibold text-ink tracking-tight">
@@ -151,15 +155,21 @@ export function AuthScreen({ initialInviteCode = "", onSuccess }: AuthScreenProp
 
         <div className="mt-6 grid grid-cols-3 gap-2.5" aria-hidden="true">
           <div className="rounded-2xl bg-card border border-border p-3 flex flex-col items-center gap-1.5">
-            <HouseholdIcon icon="toothpaste" className="w-9 h-9" />
+            <div className="w-12 h-12 rounded-xl bg-icon-tile border border-border flex items-center justify-center">
+              <HouseholdIcon icon="toothpaste" className="w-9 h-9" />
+            </div>
             <span className="text-[11px] font-semibold text-ink">{t.previewToothpaste}</span>
           </div>
           <div className="rounded-2xl bg-card border border-border p-3 flex flex-col items-center gap-1.5">
-            <HouseholdIcon icon="tissues" className="w-9 h-9" />
+            <div className="w-12 h-12 rounded-xl bg-icon-tile border border-border flex items-center justify-center">
+              <HouseholdIcon icon="tissues" className="w-9 h-9" />
+            </div>
             <span className="text-[11px] font-semibold text-ink">{t.previewTissues}</span>
           </div>
           <div className="rounded-2xl bg-card border border-border p-3 flex flex-col items-center gap-1.5">
-            <HouseholdIcon icon="toothbrush" className="w-9 h-9" />
+            <div className="w-12 h-12 rounded-xl bg-icon-tile border border-border flex items-center justify-center">
+              <HouseholdIcon icon="toothbrush" className="w-9 h-9" />
+            </div>
             <span className="text-[11px] font-semibold text-ink">{t.previewBrushes}</span>
           </div>
         </div>

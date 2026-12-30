@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -14,7 +14,8 @@ import {
 import * as Clipboard from "expo-clipboard";
 import type { SyncConfig } from "../domain/types";
 import { useLocale } from "../i18n/LocaleContext";
-import { COLORS, RADIUS } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeContext";
+import { RADIUS, type ThemeColors } from "../theme/tokens";
 import { CheckIcon, CloseIcon, CopyIcon } from "./HouseholdIcons";
 import { QrMatrix } from "./QrMatrix";
 
@@ -34,6 +35,8 @@ export function ShareSyncModal({
   onDisconnectSync,
 }: ShareSyncModalProps) {
   const { t } = useLocale();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [linkInput, setLinkInput] = useState("");
   const [connecting, setConnecting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -93,7 +96,7 @@ export function ShareSyncModal({
             accessibilityLabel={t.close}
             style={styles.closeBtn}
           >
-            <CloseIcon size={20} color={COLORS.ink} />
+            <CloseIcon size={20} color={colors.ink} />
           </Pressable>
         </View>
 
@@ -110,13 +113,13 @@ export function ShareSyncModal({
             <View
               style={[
                 styles.statusDot,
-                { backgroundColor: syncConfig ? COLORS.plentyDot : COLORS.accent },
+                { backgroundColor: syncConfig ? colors.plentyDot : colors.accent },
               ]}
             />
             <Text
               style={[
                 styles.statusText,
-                { color: syncConfig ? COLORS.plentyInk : COLORS.ink },
+                { color: syncConfig ? colors.plentyInk : colors.ink },
               ]}
             >
               {syncConfig ? t.modeSyncedBadge : t.modeLocalBadge}
@@ -152,9 +155,9 @@ export function ShareSyncModal({
                 ]}
               >
                 {copied ? (
-                  <CheckIcon size={18} color={COLORS.white} />
+                  <CheckIcon size={18} color={colors.white} />
                 ) : (
-                  <CopyIcon size={18} color={COLORS.white} />
+                  <CopyIcon size={18} color={colors.white} />
                 )}
                 <Text style={styles.primaryBtnText}>
                   {copied ? t.privateLinkCopied : t.copyPrivateLink}
@@ -205,7 +208,7 @@ export function ShareSyncModal({
                   value={linkInput}
                   onChangeText={setLinkInput}
                   placeholder={t.joinPlaceholder}
-                  placeholderTextColor={COLORS.inkMuted}
+                  placeholderTextColor={colors.inkMuted}
                   autoCapitalize="none"
                   autoCorrect={false}
                   style={styles.input}
@@ -232,10 +235,11 @@ export function ShareSyncModal({
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: "row",
@@ -245,20 +249,20 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   title: {
     fontSize: 22,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   closeBtn: {
     width: 44,
     height: 44,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -279,12 +283,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   badgeLocal: {
-    backgroundColor: COLORS.card,
-    borderColor: COLORS.border,
+    backgroundColor: colors.card,
+    borderColor: colors.border,
   },
   badgeSynced: {
-    backgroundColor: COLORS.plentyBg,
-    borderColor: COLORS.plentyBorder,
+    backgroundColor: colors.plentyBg,
+    borderColor: colors.plentyBorder,
   },
   statusDot: {
     width: 8,
@@ -296,14 +300,14 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   errorBox: {
-    backgroundColor: COLORS.outBg,
-    borderColor: COLORS.outBorder,
+    backgroundColor: colors.outBg,
+    borderColor: colors.outBorder,
     borderWidth: 1,
     borderRadius: RADIUS.md,
     padding: 12,
   },
   errorText: {
-    color: COLORS.outInk,
+    color: colors.outInk,
     fontSize: 13,
     fontWeight: "600",
   },
@@ -313,43 +317,43 @@ const styles = StyleSheet.create({
   },
   qrCard: {
     padding: 14,
-    backgroundColor: COLORS.card,
+    backgroundColor: "#FFFFFF",
     borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   instructions: {
     fontSize: 14,
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
     textAlign: "center",
   },
   urlBox: {
     width: "100%",
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.md,
     padding: 12,
   },
   urlText: {
     fontSize: 12,
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   primaryBtn: {
     width: "100%",
     minHeight: 50,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
   primaryPressed: {
-    backgroundColor: COLORS.accentHover,
+    backgroundColor: colors.accentHover,
   },
   primaryBtnText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 15,
     fontWeight: "700",
   },
@@ -357,14 +361,14 @@ const styles = StyleSheet.create({
     width: "100%",
     minHeight: 48,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
   secondaryBtnText: {
-    color: COLORS.ink,
+    color: colors.ink,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -377,12 +381,12 @@ const styles = StyleSheet.create({
   subtleBtnText: {
     fontSize: 13,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   warnBox: {
     width: "100%",
-    backgroundColor: COLORS.outBg,
-    borderColor: COLORS.outBorder,
+    backgroundColor: colors.outBg,
+    borderColor: colors.outBorder,
     borderWidth: 1,
     borderRadius: RADIUS.lg,
     padding: 14,
@@ -391,7 +395,7 @@ const styles = StyleSheet.create({
   warnText: {
     fontSize: 13,
     fontWeight: "600",
-    color: COLORS.outInk,
+    color: colors.outInk,
     textAlign: "center",
   },
   warnRow: {
@@ -402,26 +406,26 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 44,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
   },
   cancelText: {
-    color: COLORS.ink,
+    color: colors.ink,
     fontWeight: "600",
   },
   confirmBtn: {
     flex: 1,
     minHeight: 44,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.outDot,
+    backgroundColor: colors.outDot,
     justifyContent: "center",
     alignItems: "center",
   },
   confirmText: {
-    color: COLORS.white,
+    color: colors.white,
     fontWeight: "700",
   },
   localSection: {
@@ -430,12 +434,12 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 15,
     lineHeight: 22,
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   connectCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.lg,
     padding: 16,
     gap: 12,
@@ -443,19 +447,20 @@ const styles = StyleSheet.create({
   connectTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   input: {
     minHeight: 48,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: 14,
     fontSize: 14,
-    color: COLORS.ink,
+    color: colors.ink,
   },
   disabled: {
     opacity: 0.6,
   },
-});
+  });
+}

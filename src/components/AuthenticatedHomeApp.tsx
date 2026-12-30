@@ -17,6 +17,7 @@ import {
 import { ItemCard } from "./ItemCard";
 import { ItemEditorSheet } from "./ItemEditorSheet";
 import { LanguageToggle } from "./LanguageToggle";
+import { ThemeToggle } from "./ThemeToggle";
 import { MembersInviteSheet } from "./MembersInviteSheet";
 import { ToBuyView } from "./ToBuyView";
 import { UndoToast } from "./UndoToast";
@@ -153,6 +154,7 @@ export function AuthenticatedHomeApp({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <ThemeToggle />
               <LanguageToggle />
               <button
                 type="button"
@@ -172,7 +174,7 @@ export function AuthenticatedHomeApp({
                 aria-pressed={organizeMode}
                 className={`min-h-11 px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition ${
                   organizeMode
-                    ? "bg-ink text-white border-ink"
+                    ? "bg-ink text-ink-inverse border-ink"
                     : "bg-card text-ink border-border hover:bg-accent-soft"
                 }`}
               >
@@ -273,7 +275,7 @@ export function AuthenticatedHomeApp({
                           placeholder={t.roomNamePlaceholder}
                           className="flex-1 min-h-11 rounded-xl bg-canvas border border-border px-3.5 text-sm text-ink"
                         />
-                        <button type="submit" className="min-h-11 px-4 rounded-xl bg-ink text-white font-semibold text-sm">
+                        <button type="submit" className="min-h-11 px-4 rounded-xl bg-ink text-ink-inverse font-semibold text-sm">
                           {t.save}
                         </button>
                       </div>
@@ -292,7 +294,7 @@ export function AuthenticatedHomeApp({
                     onClick={() => setSelectedRoom(FILTER_ALL)}
                     className={`min-h-10 px-4 rounded-full border text-sm font-semibold whitespace-nowrap shrink-0 ${
                       selectedRoom === FILTER_ALL
-                        ? "bg-ink text-white border-ink"
+                        ? "bg-ink text-ink-inverse border-ink"
                         : "bg-card text-ink-muted border-border"
                     }`}
                   >
@@ -305,7 +307,7 @@ export function AuthenticatedHomeApp({
                     onClick={() => setSelectedRoom(FILTER_BUY)}
                     className={`min-h-10 px-4 rounded-full border text-sm font-semibold whitespace-nowrap shrink-0 ${
                       selectedRoom === FILTER_BUY
-                        ? "bg-ink text-white border-ink"
+                        ? "bg-ink text-ink-inverse border-ink"
                         : "bg-card text-ink-muted border-border"
                     }`}
                   >
@@ -322,7 +324,7 @@ export function AuthenticatedHomeApp({
                       onClick={() => setSelectedRoom(room.id)}
                       className={`min-h-10 px-4 rounded-full border text-sm font-semibold whitespace-nowrap shrink-0 ${
                         selectedRoom === room.id
-                          ? "bg-ink text-white border-ink"
+                          ? "bg-ink text-ink-inverse border-ink"
                           : "bg-card text-ink-muted border-border"
                       }`}
                     >

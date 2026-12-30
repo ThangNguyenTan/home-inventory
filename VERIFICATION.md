@@ -1,6 +1,6 @@
 # Home Shelf: Verification & Usability Checklist
 
-- **Status:** `PASS (Web + Neon Auth/RBAC + Live Prod Google OAuth + Signed Android APK)`
+- **Status:** `PASS (Web + Neon Auth/RBAC + Live Prod Google OAuth + Dark Mode + Signed Android APK)`
 - **Last Verified:** 2026-12-30
 
 ## 1. Automated Gate (`npm run check`)
@@ -10,12 +10,13 @@
 | TypeScript strict check | `npm run typecheck` | `PASS` | `tsc --noEmit` exited 0 with zero errors |
 | Unit & storage tests | `npm run test` | `PASS` | `5 passed (5)`, `29 passed (29)` (`stock.test.ts`: 9, `translations.test.ts`: 6, `local-store.test.ts`: 3, `auth-db.test.ts`: 4, `google.test.ts`: 7) |
 | Production build | `npm run build` | `PASS` | Next.js 15.5.31 clean build across all 29 routes |
-| Vercel production deployment | `vercel deploy --prod` | `PASS` | `READY`, aliased to `https://home-shelf-psi.vercel.app` (`dpl_Bq2BcjXXDyekvP7yQwjyLCqaPG83`) |
+| Vercel production deployment | `vercel deploy --prod` | `PASS` | `READY`, aliased to `https://home-shelf-psi.vercel.app` (`dpl_JCNAoDAxH6qMfwjq213KoZzKy7Vu`) |
+| Live Dark Mode HTML/CSS probe | PowerShell check against `https://home-shelf-psi.vercel.app` | `PASS` | `200`, `themeInitScript=True`, `darkThemeColor=True`, `noEmDash=True`, CSS has `data-theme="dark"` and `--hs-canvas` |
 | Live Neon Postgres E2E test | PowerShell API smoke against `https://home-shelf-psi.vercel.app` | `PASS` | `db=neon`, owner register, `401` unauth, invite `R64L-TK2X`, partner joins same home, `403` member invite blocked, cross-account Neon sync `syncedQty=5`, promote `owner`, revoke invite |
 | Local live Neon Auth to Google redirect | `next start -p 3000` + PowerShell probes | `PASS` | `/api/auth/providers` `200 {"google":true,"mode":"neon"}`; web & mobile `/start` `307` to Neon Auth init URL with `hs_neon_challenge,hs_oauth_state`; Neon init `302` to `accounts.google.com`; evil mobile redirect `400` |
 | Prod Google OAuth probe | PowerShell probes against `https://home-shelf-psi.vercel.app` | `PASS` | `/api/auth/providers` `200 {"google":true,"mode":"neon"}`; web & mobile `/start` `307` to Neon Auth init URL with `hs_neon_challenge,hs_oauth_state`; Neon init `302` to `accounts.google.com` |
-| Mobile TypeScript check | `cd mobile; npm run typecheck` | `PASS` | `tsc --noEmit` exited 0 with zero errors |
-| Signed Android release APK | `gradlew.bat assembleRelease` (`arm64-v8a`) + `apksigner verify` | `PASS` | `C:\HomeInventory\HomeShelf-android.apk` (`22.28 MB`, APK Signature Scheme v2 `true`, 1 signer) |
+| Mobile TypeScript check | `cd mobile; npm run typecheck` | `PASS` | `tsc --noEmit` exited 0 with zero errors; zero static `COLORS.` refs |
+| Signed Android release APK | `gradlew.bat assembleRelease` (`arm64-v8a`) + `apksigner verify` | `PASS` | `C:\HomeInventory\HomeShelf-android.apk` (`22.28 MB`, APK Signature Scheme v2 `true`, 1 signer, rebuilt with Dark Mode) |
 
 ## 2. Live HTTP & API Lifecycle Smoke Test
 

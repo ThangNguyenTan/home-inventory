@@ -99,7 +99,7 @@ export function ShareSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-scrim"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -127,7 +127,7 @@ export function ShareSheet({
         </div>
 
         <div className="mt-5 flex flex-col items-center text-center">
-          <div className="p-3.5 rounded-2xl bg-card border border-border">
+          <div className="p-3.5 rounded-2xl bg-white border border-border">
             {qrSvg ? (
               <div
                 className="w-52 h-52 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"

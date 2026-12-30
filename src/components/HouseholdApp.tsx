@@ -17,6 +17,7 @@ import {
 import { ItemCard } from "./ItemCard";
 import { ItemEditorSheet } from "./ItemEditorSheet";
 import { LanguageToggle } from "./LanguageToggle";
+import { ThemeToggle } from "./ThemeToggle";
 import { ShareSheet } from "./ShareSheet";
 import { ToBuyView } from "./ToBuyView";
 import { UndoToast } from "./UndoToast";
@@ -217,6 +218,7 @@ export function HouseholdApp({ token }: { token: string }) {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <ThemeToggle />
               <LanguageToggle />
               <button
                 type="button"
@@ -236,7 +238,7 @@ export function HouseholdApp({ token }: { token: string }) {
                 aria-pressed={organizeMode}
                 className={`min-h-11 px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition ${
                   organizeMode
-                    ? "bg-ink text-white border-ink"
+                    ? "bg-ink text-ink-inverse border-ink"
                     : "bg-card text-ink border-border hover:bg-accent-soft"
                 }`}
               >
@@ -310,7 +312,7 @@ export function HouseholdApp({ token }: { token: string }) {
                         />
                         <button
                           type="submit"
-                          className="min-h-11 px-4 rounded-xl bg-ink text-white font-semibold text-sm"
+                          className="min-h-11 px-4 rounded-xl bg-ink text-ink-inverse font-semibold text-sm"
                         >
                           {t.save}
                         </button>
@@ -521,7 +523,7 @@ function FilterChip({
       onClick={onClick}
       className={`min-h-10 px-4 rounded-full border text-sm font-semibold whitespace-nowrap shrink-0 transition ${
         selected
-          ? "bg-ink text-white border-ink"
+          ? "bg-ink text-ink-inverse border-ink"
           : "bg-card text-ink-muted border-border hover:text-ink"
       }`}
     >

@@ -17,7 +17,7 @@ export function UndoToast({ toast, onUndo, onBumpPlusOne }: UndoToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="toast-enter fixed left-1/2 -translate-x-1/2 bottom-24 z-40 w-[calc(100%-2rem)] max-w-md rounded-2xl bg-ink text-white px-4 py-3 shadow-lg flex items-center justify-between gap-2.5"
+      className="toast-enter fixed left-1/2 -translate-x-1/2 bottom-24 z-40 w-[calc(100%-2rem)] max-w-md rounded-2xl bg-toast-bg text-toast-ink border border-border-strong/50 px-4 py-3 shadow-lg flex items-center justify-between gap-2.5"
     >
       <p className="text-sm font-medium truncate">{toast.message}</p>
       <div className="flex items-center gap-1.5 shrink-0">
@@ -25,7 +25,7 @@ export function UndoToast({ toast, onUndo, onBumpPlusOne }: UndoToastProps) {
           <button
             type="button"
             onClick={onBumpPlusOne}
-            className="min-h-10 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold"
+            className="min-h-10 px-3 rounded-xl bg-accent-soft/20 hover:bg-accent-soft/35 text-toast-ink text-sm font-semibold"
           >
             +1
           </button>

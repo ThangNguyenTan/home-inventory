@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { getItemStatus } from "../domain/stock";
 import type { HouseholdItem, StockStatus } from "../domain/types";
@@ -8,36 +8,37 @@ import {
   getLocalizedItemName,
   getLocalizedStatusLabel,
 } from "../i18n/translations";
-import { COLORS, RADIUS } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeContext";
+import { RADIUS, type ThemeColors } from "../theme/tokens";
 import { EditIcon, HouseholdIcon, MinusIcon, PlusIcon } from "./HouseholdIcons";
 
 const LEVEL_VALUES: StockStatus[] = ["plenty", "low", "out"];
 
-function getStatusColors(status: StockStatus) {
+function getStatusColors(status: StockStatus, colors: ThemeColors) {
   switch (status) {
     case "plenty":
       return {
-        bg: COLORS.plentyBg,
-        border: COLORS.plentyBorder,
-        activeBorder: COLORS.plentyDot,
-        ink: COLORS.plentyInk,
-        dot: COLORS.plentyDot,
+        bg: colors.plentyBg,
+        border: colors.plentyBorder,
+        activeBorder: colors.plentyDot,
+        ink: colors.plentyInk,
+        dot: colors.plentyDot,
       };
     case "low":
       return {
-        bg: COLORS.lowBg,
-        border: COLORS.lowBorder,
-        activeBorder: COLORS.lowDot,
-        ink: COLORS.lowInk,
-        dot: COLORS.lowDot,
+        bg: colors.lowBg,
+        border: colors.lowBorder,
+        activeBorder: colors.lowDot,
+        ink: colors.lowInk,
+        dot: colors.lowDot,
       };
     case "out":
       return {
-        bg: COLORS.outBg,
-        border: COLORS.outBorder,
-        activeBorder: COLORS.outDot,
-        ink: COLORS.outInk,
-        dot: COLORS.outDot,
+        bg: colors.outBg,
+        border: colors.outBorder,
+        activeBorder: colors.outDot,
+        ink: colors.outInk,
+        dot: colors.outDot,
       };
   }
 }
@@ -64,8 +65,10 @@ export const ItemCard = React.memo(function ItemCard({
   onEdit,
 }: ItemCardProps) {
   const { locale, t } = useLocale();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const status = getItemStatus(item);
-  const colors = getStatusColors(status);
+  const statusColors = getStatusColors(status, colors);
   const displayName = getLocalizedItemName(item, locale);
 
   return (
@@ -91,11 +94,11 @@ export const ItemCard = React.memo(function ItemCard({
             <View
               style={[
                 styles.badge,
-                { backgroundColor: colors.bg, borderColor: colors.border },
+                { backgroundColor: statusColors.bg, borderColor: statusColors.border },
               ]}
             >
-              <View style={[styles.dot, { backgroundColor: colors.dot }]} />
-              <Text style={[styles.badgeText, { color: colors.ink }]}>
+              <View style={[styles.dot, { backgroundColor: statusColors.dot }]} />
+              <Text style={[styles.badgeText, { color: statusColors.ink }]}>
                 {getLocalizedStatusLabel(status, locale)}
               </Text>
             </View>
@@ -117,7 +120,7 @@ export const ItemCard = React.memo(function ItemCard({
               pressed ? styles.editPressed : null,
             ]}
           >
-            <EditIcon size={16} color={COLORS.ink} />
+            <EditIcon size={16} color={colors.ink} />
             <Text style={styles.editBtnText}>{t.edit}</Text>
           </Pressable>
         ) : null}
@@ -137,7 +140,7 @@ export const ItemCard = React.memo(function ItemCard({
                 pressed && item.quantity > 0 ? styles.stepPressed : null,
               ]}
             >
-              <MinusIcon size={20} color={COLORS.ink} />
+              <MinusIcon size={20} color={colors.ink} />
             </Pressable>
 
             <View style={styles.countCenter}>
@@ -156,14 +159,14 @@ export const ItemCard = React.memo(function ItemCard({
                 pressed ? styles.stepPressed : null,
               ]}
             >
-              <PlusIcon size={20} color={COLORS.ink} />
+              <PlusIcon size={20} color={colors.ink} />
             </Pressable>
           </View>
         ) : (
           <View style={styles.levelRow}>
             {LEVEL_VALUES.map((value) => {
               const isActive = item.levelStatus === value;
-              const optionColors = getStatusColors(value);
+              const optionColors = getStatusColors(value, colors);
               return (
                 <Pressable
                   key={value}
@@ -200,158 +203,160 @@ export const ItemCard = React.memo(function ItemCard({
   );
 });
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 14,
-  },
-  topRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  thumb: {
-    width: 56,
-    height: 56,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  photo: {
-    width: 56,
-    height: 56,
-  },
-  info: {
-    flex: 1,
-    minWidth: 0,
-  },
-  name: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: COLORS.ink,
-  },
-  metaRow: {
-    marginTop: 5,
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-  },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
-  badgeText: {
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  roomText: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: COLORS.inkMuted,
-  },
-  editBtn: {
-    minHeight: 48,
-    minWidth: 48,
-    paddingHorizontal: 12,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-  },
-  editPressed: {
-    backgroundColor: COLORS.accentSoft,
-  },
-  editBtnText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: COLORS.ink,
-  },
-  controlsWrap: {
-    marginTop: 12,
-  },
-  stepperBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: COLORS.canvas,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 5,
-  },
-  stepBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: RADIUS.sm,
-    backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepPressed: {
-    backgroundColor: COLORS.accentSoft,
-  },
-  stepDisabled: {
-    opacity: 0.35,
-  },
-  countCenter: {
-    alignItems: "center",
-  },
-  countValue: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: COLORS.ink,
-    fontVariant: ["tabular-nums"],
-  },
-  countHint: {
-    fontSize: 11,
-    fontWeight: "500",
-    color: COLORS.inkMuted,
-  },
-  levelRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  levelBtn: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 6,
-  },
-  levelPressed: {
-    opacity: 0.85,
-  },
-  levelBtnText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: COLORS.inkMuted,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 14,
+    },
+    topRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    thumb: {
+      width: 56,
+      height: 56,
+      borderRadius: RADIUS.md,
+      backgroundColor: colors.iconTile,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+      overflow: "hidden",
+    },
+    photo: {
+      width: 56,
+      height: 56,
+    },
+    info: {
+      flex: 1,
+      minWidth: 0,
+    },
+    name: {
+      fontSize: 17,
+      fontWeight: "600",
+      color: colors.ink,
+    },
+    metaRow: {
+      marginTop: 5,
+      flexDirection: "row",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: 8,
+    },
+    badge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 10,
+      paddingVertical: 3,
+      borderRadius: RADIUS.pill,
+      borderWidth: 1,
+    },
+    dot: {
+      width: 7,
+      height: 7,
+      borderRadius: 4,
+    },
+    badgeText: {
+      fontSize: 12,
+      fontWeight: "600",
+    },
+    roomText: {
+      fontSize: 12,
+      fontWeight: "500",
+      color: colors.inkMuted,
+    },
+    editBtn: {
+      minHeight: 48,
+      minWidth: 48,
+      paddingHorizontal: 12,
+      borderRadius: RADIUS.md,
+      backgroundColor: colors.canvas,
+      borderWidth: 1,
+      borderColor: colors.border,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 5,
+    },
+    editPressed: {
+      backgroundColor: colors.accentSoft,
+    },
+    editBtnText: {
+      fontSize: 13,
+      fontWeight: "600",
+      color: colors.ink,
+    },
+    controlsWrap: {
+      marginTop: 12,
+    },
+    stepperBar: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      backgroundColor: colors.canvas,
+      borderRadius: RADIUS.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 5,
+    },
+    stepBtn: {
+      width: 48,
+      height: 48,
+      borderRadius: RADIUS.sm,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    stepPressed: {
+      backgroundColor: colors.accentSoft,
+    },
+    stepDisabled: {
+      opacity: 0.35,
+    },
+    countCenter: {
+      alignItems: "center",
+    },
+    countValue: {
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.ink,
+      fontVariant: ["tabular-nums"],
+    },
+    countHint: {
+      fontSize: 11,
+      fontWeight: "500",
+      color: colors.inkMuted,
+    },
+    levelRow: {
+      flexDirection: "row",
+      gap: 8,
+    },
+    levelBtn: {
+      flex: 1,
+      minHeight: 48,
+      borderRadius: RADIUS.md,
+      backgroundColor: colors.canvas,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 6,
+    },
+    levelPressed: {
+      opacity: 0.85,
+    },
+    levelBtnText: {
+      fontSize: 13,
+      fontWeight: "600",
+      color: colors.inkMuted,
+    },
+  });
+}

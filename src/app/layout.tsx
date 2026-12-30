@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
+import { ThemeProvider } from "@/lib/theme/ThemeProvider";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -38,8 +39,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FBF8F3",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBF8F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#151210" },
+  ],
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("homeshelf:theme");var t=(s==="dark"||s==="light")?s:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m){m.content=t==="dark"?"#151210":"#FBF8F3";}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -49,12 +55,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${fraunces.variable} ${plusJakarta.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="antialiased selection:bg-accent-soft selection:text-ink">
         <LocaleProvider>
-          <ServiceWorkerRegister />
-          {children}
+          <ThemeProvider>
+            <ServiceWorkerRegister />
+            {children}
+          </ThemeProvider>
         </LocaleProvider>
       </body>
     </html>

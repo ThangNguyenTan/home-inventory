@@ -70,6 +70,11 @@ Every screen, interaction, and technical decision must pass these measurable dir
 | Almost Out | `bg / border / ink / dot` | `#FFF5E0 / #F0CF85 / #875007 / #D98212` | Warm amber warns without panic (`> 5.5:1` contrast). |
 | Out | `bg / border / ink / dot` | `#FDECEB / #F2B4AE / #9B251B / #D63B2F` | Clear red urgency state for missing essentials (`> 6:1` contrast). |
 
+**Warm Espresso Dark Mode (`html[data-theme="dark"]` / `DARK_COLORS`):**
+- Canvas `#151210`, Card `#211D1A`, Border `#342E29`, Border Strong `#4A423B`, Ink `#F4EFEA`, Ink Muted `#B2A79C`, Ink Inverse `#151210`, Accent `#C85A32` (hover `#DF6F45`, soft `#35231B`).
+- Semantic states: Plenty `#172B1F / #2B573C / #8CE0AD / #3EB46D`, Almost Out `#2E2312 / #664C1E / #F5C96B / #E89B24`, Out `#331917 / #6E2F2A / #F8A199 / #EB5B4E`.
+- Icon tile backing `#DDD4C8` keeps dark-stroked household duotone SVGs crisp; QR code containers stay pure `#FFFFFF` with `#231F1C` modules for reliable scanning; toast bar `#2E2824 / #F4EFEA`; scrim `rgba(0, 0, 0, 0.68)`.
+
 ### Typography & Motion Rationale (`R-31`)
 - **Display Font (`Fraunces`):** Warm, friendly editorial serif gives the `Home Shelf` wordmark and sheet headings unmistakable domestic character instead of generic tech sans.
 - **Body & UI Font (`Plus Jakarta Sans`):** Clear geometric proportions and tabular numbers (`tabular-nums`) keep counts and buttons effortlessly readable at arm's length.
@@ -140,6 +145,7 @@ All v1 open questions are resolved and recorded in Section 8.
 | **DL-14** | 2026-12-30 | Native Expo / React Native mobile app under `mobile/` (offline-first `AsyncStorage` + optional live server sync) | WebView wrapper only | Delivers a real native mobile app with haptics, camera/library photo picking, vector QR sharing, instant offline startup, and optional sync with the web/Vercel server. | `Confirmed` |
 | **DL-15** | 2026-12-30 | Neon Postgres (`home-shelf-db`) + scrypt Auth, RBAC (`owner`/`member`), and Invitation codes/QR/links shared by Web & Android APK | Local-only tokens; No accounts | Ensures web (`https://home-shelf-psi.vercel.app`) and the installable Android APK sync reliably in real time with proper account authentication and invitation controls. | `Confirmed` |
 | **DL-16** | 2026-12-30 | Google OAuth 2.0 across Web and Android APK using system browser + single-use mobile exchange code | WebView login; Native-only Google SDK | Works identically across Web and Android with verified email linking, invite-code pass-through, and zero insecure WebView credentials. | `Confirmed` |
+| **DL-17** | 2026-12-30 | Warm Espresso Dark Mode across Web and Android with per-device toggle (`homeshelf:theme`), OS default detection, anti-FOUC init script, warm stone icon tiles, and always-white QR containers | Light mode only; Pure `#000000` dark theme | Matches Warm Linen character in low light (bathroom/bedroom at night) without hurting SVG legibility or QR scan reliability. | `Confirmed` |
 
 ---
 

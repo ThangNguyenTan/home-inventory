@@ -70,6 +70,12 @@ All persistence goes through the `HouseholdStore` interface (`get`, `create`, `s
 - `LocaleProvider.tsx`: React context storing the per-device preference in `localStorage` (`homeshelf:locale`), auto-detecting `navigator.language` on first visit, and syncing `<html lang>`.
 - Both `Fraunces` and `Plus_Jakarta_Sans` load `["latin", "vietnamese"]` subsets so diacritics render cleanly.
 
+## 6b. Theming & Dark Mode (`src/lib/theme/`, `mobile/src/theme/`)
+
+- **Web (`ThemeProvider.tsx`, `src/app/globals.css`, `src/app/layout.tsx`):** CSS custom properties (`--hs-*`) are defined on `:root` and overridden under `html[data-theme="dark"]`, mapped through Tailwind v4 `@theme inline` via `var(--hs-*)`. A synchronous inline script in `<head>` applies the stored `homeshelf:theme` (or `prefers-color-scheme`) before first paint and updates `<meta name="theme-color">`.
+- **Mobile (`mobile/src/theme/tokens.ts`, `ThemeContext.tsx`):** Exports `LIGHT_COLORS` and `DARK_COLORS` (`ThemeColors`), persists explicit preference in `AsyncStorage` (`homeshelf:theme`), follows `Appearance` changes when unset, and updates `StatusBar` style automatically. All components derive `StyleSheet` via `useMemo(() => createStyles(colors), [colors])`.
+- **Shared Controls:** `ThemeToggle` (`44x44px` custom SVG `SunIcon`/`MoonIcon`, localized EN/VI `aria-label`) sits beside `LanguageToggle` on every top bar. Household SVG icons sit on `iconTile` surfaces and QR code wrappers stay `#FFFFFF`.
+
 ## 7. Native Mobile App (`mobile/`)
 
 - Standalone Expo / React Native TypeScript app isolated from the Next.js root build (`tsconfig.json` excludes `mobile/`).

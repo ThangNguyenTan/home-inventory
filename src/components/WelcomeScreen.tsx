@@ -6,6 +6,7 @@ import { getStoredActiveToken } from "@/lib/client/useHousehold";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { HouseholdIcon } from "./icons/HouseholdIcons";
 import { LanguageToggle } from "./LanguageToggle";
+import { ThemeToggle } from "./ThemeToggle";
 
 function extractToken(rawInput: string): string {
   const trimmed = rawInput.trim();
@@ -93,7 +94,10 @@ export function WelcomeScreen() {
               {t.sharedBadge}
             </span>
           </div>
-          <LanguageToggle />
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
         </div>
 
         <h1 className="mt-6 font-display text-4xl leading-tight font-semibold text-ink tracking-tight">
@@ -105,7 +109,9 @@ export function WelcomeScreen() {
 
         <div className="mt-8 grid grid-cols-3 gap-3" aria-hidden="true">
           <div className="rounded-2xl bg-card border border-border p-3.5 flex flex-col items-center gap-2">
-            <HouseholdIcon icon="toothpaste" className="w-10 h-10" />
+            <div className="w-12 h-12 rounded-xl bg-icon-tile border border-border flex items-center justify-center">
+              <HouseholdIcon icon="toothpaste" className="w-10 h-10" />
+            </div>
             <span className="text-xs font-semibold text-ink text-center leading-tight">
               {t.previewToothpaste}
             </span>
@@ -114,7 +120,9 @@ export function WelcomeScreen() {
             </span>
           </div>
           <div className="rounded-2xl bg-card border border-border p-3.5 flex flex-col items-center gap-2">
-            <HouseholdIcon icon="tissues" className="w-10 h-10" />
+            <div className="w-12 h-12 rounded-xl bg-icon-tile border border-border flex items-center justify-center">
+              <HouseholdIcon icon="tissues" className="w-10 h-10" />
+            </div>
             <span className="text-xs font-semibold text-ink text-center leading-tight">
               {t.previewTissues}
             </span>
@@ -123,7 +131,9 @@ export function WelcomeScreen() {
             </span>
           </div>
           <div className="rounded-2xl bg-card border border-border p-3.5 flex flex-col items-center gap-2">
-            <HouseholdIcon icon="toothbrush" className="w-10 h-10" />
+            <div className="w-12 h-12 rounded-xl bg-icon-tile border border-border flex items-center justify-center">
+              <HouseholdIcon icon="toothbrush" className="w-10 h-10" />
+            </div>
             <span className="text-xs font-semibold text-ink text-center leading-tight">
               {t.previewBrushes}
             </span>
@@ -187,7 +197,7 @@ export function WelcomeScreen() {
               />
               <button
                 type="submit"
-                className="min-h-12 px-5 rounded-2xl bg-ink text-white font-semibold text-sm hover:opacity-90"
+                className="min-h-12 px-5 rounded-2xl bg-ink text-ink-inverse font-semibold text-sm hover:opacity-90"
               >
                 {t.joinOpen}
               </button>

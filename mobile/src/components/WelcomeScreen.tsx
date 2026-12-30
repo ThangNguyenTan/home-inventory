@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -11,9 +11,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "../i18n/LocaleContext";
-import { COLORS, RADIUS } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeContext";
+import { RADIUS, type ThemeColors } from "../theme/tokens";
 import { HouseholdIcon } from "./HouseholdIcons";
 import { LanguageToggle } from "./LanguageToggle";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface WelcomeScreenProps {
   onCreateLocal: (starterPack: boolean) => void;
@@ -25,6 +27,8 @@ export function WelcomeScreen({
   onConnectLink,
 }: WelcomeScreenProps) {
   const { t } = useLocale();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [showJoin, setShowJoin] = useState(false);
   const [joinInput, setJoinInput] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -58,7 +62,10 @@ export function WelcomeScreen({
                 <View style={styles.badgeDot} />
                 <Text style={styles.badgeText}>{t.sharedBadge}</Text>
               </View>
-              <LanguageToggle />
+              <View style={styles.headerToggles}>
+                <ThemeToggle />
+                <LanguageToggle />
+              </View>
             </View>
 
             <Text style={styles.title}>{t.appName}</Text>
@@ -66,7 +73,9 @@ export function WelcomeScreen({
 
             <View style={styles.previewRow}>
               <View style={styles.previewCard}>
-                <HouseholdIcon icon="toothpaste" size={40} />
+                <View style={styles.previewIconWrap}>
+                  <HouseholdIcon icon="toothpaste" size={34} />
+                </View>
                 <Text style={styles.previewName} numberOfLines={2}>
                   {t.previewToothpaste}
                 </Text>
@@ -77,7 +86,9 @@ export function WelcomeScreen({
                 </View>
               </View>
               <View style={styles.previewCard}>
-                <HouseholdIcon icon="tissues" size={40} />
+                <View style={styles.previewIconWrap}>
+                  <HouseholdIcon icon="tissues" size={34} />
+                </View>
                 <Text style={styles.previewName} numberOfLines={2}>
                   {t.previewTissues}
                 </Text>
@@ -88,7 +99,9 @@ export function WelcomeScreen({
                 </View>
               </View>
               <View style={styles.previewCard}>
-                <HouseholdIcon icon="toothbrush" size={40} />
+                <View style={styles.previewIconWrap}>
+                  <HouseholdIcon icon="toothbrush" size={34} />
+                </View>
                 <Text style={styles.previewName} numberOfLines={2}>
                   {t.previewBrushes}
                 </Text>
@@ -151,7 +164,7 @@ export function WelcomeScreen({
                     value={joinInput}
                     onChangeText={setJoinInput}
                     placeholder={t.joinPlaceholder}
-                    placeholderTextColor={COLORS.inkMuted}
+                    placeholderTextColor={colors.inkMuted}
                     autoCapitalize="none"
                     autoCorrect={false}
                     style={styles.joinInput}
@@ -180,11 +193,27 @@ export function WelcomeScreen({
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    headerToggles: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    previewIconWrap: {
+      width: 48,
+      height: 48,
+      borderRadius: RADIUS.md,
+      backgroundColor: colors.iconTile,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
   flex: { flex: 1 },
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
   },
   scrollContent: {
     flexGrow: 1,
@@ -206,34 +235,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     flexShrink: 1,
   },
   badgeDot: {
     width: 9,
     height: 9,
     borderRadius: 5,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
   },
   badgeText: {
     fontSize: 12,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   title: {
     marginTop: 24,
     fontSize: 38,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
     letterSpacing: -0.6,
   },
   subtitle: {
     marginTop: 10,
     fontSize: 16,
     lineHeight: 24,
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   previewRow: {
     marginTop: 28,
@@ -243,9 +272,9 @@ const styles = StyleSheet.create({
   previewCard: {
     flex: 1,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingVertical: 14,
     paddingHorizontal: 8,
     alignItems: "center",
@@ -254,7 +283,7 @@ const styles = StyleSheet.create({
   previewName: {
     fontSize: 12,
     fontWeight: "600",
-    color: COLORS.ink,
+    color: colors.ink,
     textAlign: "center",
   },
   statusPill: {
@@ -264,72 +293,72 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   plentyPill: {
-    backgroundColor: COLORS.plentyBg,
-    borderColor: COLORS.plentyBorder,
+    backgroundColor: colors.plentyBg,
+    borderColor: colors.plentyBorder,
   },
   lowPill: {
-    backgroundColor: COLORS.lowBg,
-    borderColor: COLORS.lowBorder,
+    backgroundColor: colors.lowBg,
+    borderColor: colors.lowBorder,
   },
   outPill: {
-    backgroundColor: COLORS.outBg,
-    borderColor: COLORS.outBorder,
+    backgroundColor: colors.outBg,
+    borderColor: colors.outBorder,
   },
   statusText: {
     fontSize: 10,
     fontWeight: "700",
   },
-  plentyText: { color: COLORS.plentyInk },
-  lowText: { color: COLORS.lowInk },
-  outText: { color: COLORS.outInk },
+  plentyText: { color: colors.plentyInk },
+  lowText: { color: colors.lowInk },
+  outText: { color: colors.outInk },
   actions: {
     marginTop: 32,
     gap: 12,
   },
   errorBox: {
-    backgroundColor: COLORS.outBg,
-    borderColor: COLORS.outBorder,
+    backgroundColor: colors.outBg,
+    borderColor: colors.outBorder,
     borderWidth: 1,
     borderRadius: RADIUS.lg,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   errorText: {
-    color: COLORS.outInk,
+    color: colors.outInk,
     fontSize: 13,
     fontWeight: "600",
   },
   primaryBtn: {
     minHeight: 56,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 18,
   },
   primaryPressed: {
-    backgroundColor: COLORS.accentHover,
+    backgroundColor: colors.accentHover,
   },
   primaryBtnText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 16,
     fontWeight: "700",
   },
   secondaryBtn: {
     minHeight: 48,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 18,
   },
   secondaryPressed: {
-    backgroundColor: COLORS.accentSoft,
+    backgroundColor: colors.accentSoft,
   },
   secondaryBtnText: {
-    color: COLORS.ink,
+    color: colors.ink,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -339,22 +368,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   linkBtnText: {
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
     fontSize: 14,
     fontWeight: "600",
     textDecorationLine: "underline",
   },
   joinCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.lg,
     padding: 12,
     gap: 10,
   },
   joinHint: {
     fontSize: 12,
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   joinRow: {
     flexDirection: "row",
@@ -364,18 +393,18 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 48,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: 12,
     fontSize: 14,
-    color: COLORS.ink,
+    color: colors.ink,
   },
   joinSubmitBtn: {
     minHeight: 48,
     paddingHorizontal: 16,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.ink,
+    backgroundColor: colors.ink,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -383,11 +412,12 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   joinSubmitText: {
-    color: COLORS.white,
+    color: colors.inkInverse,
     fontSize: 14,
     fontWeight: "600",
   },
   disabled: {
     opacity: 0.55,
   },
-});
+  });
+}

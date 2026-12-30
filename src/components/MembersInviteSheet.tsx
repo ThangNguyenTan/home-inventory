@@ -166,7 +166,7 @@ export function MembersInviteSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-scrim"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -305,7 +305,7 @@ export function MembersInviteSheet({
               <div className="pt-2 border-t border-border flex flex-col items-center gap-2.5 text-center">
                 {qrSvg && (
                   <div
-                    className="p-2.5 rounded-xl bg-card border border-border w-44 h-44 [&>svg]:w-full [&>svg]:h-full"
+                    className="p-2.5 rounded-xl bg-white border border-border w-44 h-44 [&>svg]:w-full [&>svg]:h-full"
                     dangerouslySetInnerHTML={{ __html: qrSvg }}
                   />
                 )}
@@ -315,7 +315,7 @@ export function MembersInviteSheet({
                 <button
                   type="button"
                   onClick={() => void handleCopyInvite()}
-                  className="w-full min-h-11 rounded-xl bg-ink text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-11 rounded-xl bg-ink text-ink-inverse text-sm font-semibold inline-flex items-center justify-center gap-2"
                 >
                   {copiedCode ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
                   <span>
@@ -369,7 +369,7 @@ export function MembersInviteSheet({
             <button
               type="submit"
               disabled={busy}
-              className="min-h-11 px-4 rounded-xl bg-ink text-white text-sm font-semibold"
+              className="min-h-11 px-4 rounded-xl bg-ink text-ink-inverse text-sm font-semibold"
             >
               {isVi ? "Tham gia" : "Join"}
             </button>
@@ -418,7 +418,7 @@ export function MembersInviteSheet({
                 }}
                 className={`min-h-10 px-3.5 rounded-xl border text-sm font-semibold ${
                   h.id === activeHomeId
-                    ? "bg-ink text-white border-ink"
+                    ? "bg-ink text-ink-inverse border-ink"
                     : "bg-card text-ink border-border"
                 }`}
               >

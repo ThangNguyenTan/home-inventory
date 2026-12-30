@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Image,
   KeyboardAvoidingView,
@@ -30,7 +30,8 @@ import {
   getLocalizedStatusLabel,
   ICON_LABELS_BY_LOCALE,
 } from "../i18n/translations";
-import { COLORS, RADIUS } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeContext";
+import { RADIUS, type ThemeColors } from "../theme/tokens";
 import {
   CameraIcon,
   CloseIcon,
@@ -65,6 +66,8 @@ export function ItemEditorModal({
   onAddRoom,
 }: ItemEditorModalProps) {
   const { locale, t } = useLocale();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const iconLabels = ICON_LABELS_BY_LOCALE[locale];
 
   const [name, setName] = useState("");
@@ -270,7 +273,7 @@ export function ItemEditorModal({
             accessibilityLabel={t.close}
             style={styles.closeBtn}
           >
-            <CloseIcon size={20} color={COLORS.ink} />
+            <CloseIcon size={20} color={colors.ink} />
           </Pressable>
         </View>
 
@@ -290,7 +293,7 @@ export function ItemEditorModal({
               value={name}
               onChangeText={setName}
               placeholder={t.itemNamePlaceholder}
-              placeholderTextColor={COLORS.inkMuted}
+              placeholderTextColor={colors.inkMuted}
               style={styles.input}
             />
           </View>
@@ -302,7 +305,7 @@ export function ItemEditorModal({
                 onPress={() => setShowNewRoom((prev) => !prev)}
                 style={styles.inlineAction}
               >
-                <PlusIcon size={15} color={COLORS.accent} />
+                <PlusIcon size={15} color={colors.accent} />
                 <Text style={styles.inlineActionText}>{t.newRoom}</Text>
               </Pressable>
             </View>
@@ -337,7 +340,7 @@ export function ItemEditorModal({
                   value={newRoomName}
                   onChangeText={setNewRoomName}
                   placeholder={t.roomNamePlaceholder}
-                  placeholderTextColor={COLORS.inkMuted}
+                  placeholderTextColor={colors.inkMuted}
                   style={[styles.input, styles.flex]}
                 />
                 <Pressable
@@ -365,7 +368,7 @@ export function ItemEditorModal({
                   onPress={() => void handlePickPhoto(true)}
                   style={styles.photoBtn}
                 >
-                  <CameraIcon size={16} color={COLORS.ink} />
+                  <CameraIcon size={16} color={colors.ink} />
                   <Text style={styles.photoBtnText}>{t.takePhoto}</Text>
                 </Pressable>
                 <Pressable
@@ -465,7 +468,7 @@ export function ItemEditorModal({
                       value={unitLabel}
                       onChangeText={setUnitLabel}
                       placeholder={t.unitPlaceholder}
-                      placeholderTextColor={COLORS.inkMuted}
+                      placeholderTextColor={colors.inkMuted}
                       style={styles.smallInput}
                     />
                   </View>
@@ -497,22 +500,22 @@ export function ItemEditorModal({
                   const selected = levelStatus === status;
                   const bg =
                     status === "plenty"
-                      ? COLORS.plentyBg
+                      ? colors.plentyBg
                       : status === "low"
-                        ? COLORS.lowBg
-                        : COLORS.outBg;
+                        ? colors.lowBg
+                        : colors.outBg;
                   const border =
                     status === "plenty"
-                      ? COLORS.plentyDot
+                      ? colors.plentyDot
                       : status === "low"
-                        ? COLORS.lowDot
-                        : COLORS.outDot;
+                        ? colors.lowDot
+                        : colors.outDot;
                   const ink =
                     status === "plenty"
-                      ? COLORS.plentyInk
+                      ? colors.plentyInk
                       : status === "low"
-                        ? COLORS.lowInk
-                        : COLORS.outInk;
+                        ? colors.lowInk
+                        : colors.outInk;
                   return (
                     <Pressable
                       key={status}
@@ -556,7 +559,7 @@ export function ItemEditorModal({
               onPress={() => setConfirmDelete(true)}
               style={styles.deleteBtn}
             >
-              <TrashIcon size={17} color={COLORS.outInk} />
+              <TrashIcon size={17} color={colors.outInk} />
               <Text style={styles.deleteBtnText}>{t.removeItem}</Text>
             </Pressable>
           ) : null}
@@ -589,11 +592,12 @@ export function ItemEditorModal({
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   flex: { flex: 1 },
   container: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: "row",
@@ -603,20 +607,20 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   title: {
     fontSize: 22,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   closeBtn: {
     width: 44,
     height: 44,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -627,14 +631,14 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   errorBox: {
-    backgroundColor: COLORS.outBg,
-    borderColor: COLORS.outBorder,
+    backgroundColor: colors.outBg,
+    borderColor: colors.outBorder,
     borderWidth: 1,
     borderRadius: RADIUS.md,
     padding: 12,
   },
   errorText: {
-    color: COLORS.outInk,
+    color: colors.outInk,
     fontSize: 13,
     fontWeight: "600",
   },
@@ -644,7 +648,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "700",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   rowBetween: {
     flexDirection: "row",
@@ -661,17 +665,17 @@ const styles = StyleSheet.create({
   inlineActionText: {
     fontSize: 13,
     fontWeight: "700",
-    color: COLORS.accent,
+    color: colors.accent,
   },
   input: {
     minHeight: 48,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: 14,
     fontSize: 16,
-    color: COLORS.ink,
+    color: colors.ink,
   },
   wrapRow: {
     flexDirection: "row",
@@ -682,23 +686,23 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 14,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
   },
   chipSelected: {
-    backgroundColor: COLORS.ink,
-    borderColor: COLORS.ink,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   chipText: {
     fontSize: 14,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   chipTextSelected: {
-    color: COLORS.white,
+    color: colors.inkInverse,
   },
   newRoomRow: {
     marginTop: 6,
@@ -709,12 +713,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 16,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.ink,
+    backgroundColor: colors.ink,
     justifyContent: "center",
     alignItems: "center",
   },
   darkBtnText: {
-    color: COLORS.white,
+    color: colors.inkInverse,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -727,9 +731,9 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -748,9 +752,9 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 12,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -758,7 +762,7 @@ const styles = StyleSheet.create({
   photoBtnText: {
     fontSize: 13,
     fontWeight: "600",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   resetPhotoBtn: {
     minHeight: 42,
@@ -768,7 +772,7 @@ const styles = StyleSheet.create({
   resetPhotoText: {
     fontSize: 13,
     fontWeight: "600",
-    color: COLORS.outInk,
+    color: colors.outInk,
   },
   iconGrid: {
     flexDirection: "row",
@@ -780,9 +784,9 @@ const styles = StyleSheet.create({
     width: "22.8%",
     minHeight: 62,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.iconTile,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 4,
@@ -790,13 +794,13 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   iconTileSelected: {
-    backgroundColor: COLORS.accentSoft,
-    borderColor: COLORS.accent,
+    backgroundColor: colors.accentSoft,
+    borderColor: colors.accent,
   },
   iconLabel: {
     fontSize: 10,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   modeRow: {
     flexDirection: "row",
@@ -806,29 +810,29 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 48,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
   modeBtnActive: {
-    backgroundColor: COLORS.ink,
-    borderColor: COLORS.ink,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   modeBtnText: {
     fontSize: 14,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   modeBtnTextActive: {
-    color: COLORS.white,
+    color: colors.inkInverse,
   },
   countCard: {
     marginTop: 6,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: RADIUS.lg,
     padding: 12,
     gap: 10,
@@ -844,18 +848,18 @@ const styles = StyleSheet.create({
   smallLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   smallInput: {
     minHeight: 44,
     borderRadius: RADIUS.sm,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: 10,
     fontSize: 15,
     fontWeight: "600",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   levelRow: {
     marginTop: 6,
@@ -866,38 +870,38 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 46,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
   levelOptionText: {
     fontSize: 13,
     fontWeight: "600",
-    color: COLORS.inkMuted,
+    color: colors.inkMuted,
   },
   saveBtn: {
     minHeight: 54,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     justifyContent: "center",
     alignItems: "center",
   },
   saveBtnPressed: {
-    backgroundColor: COLORS.accentHover,
+    backgroundColor: colors.accentHover,
   },
   saveBtnText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 16,
     fontWeight: "700",
   },
   deleteBtn: {
     minHeight: 48,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
@@ -906,11 +910,11 @@ const styles = StyleSheet.create({
   deleteBtnText: {
     fontSize: 14,
     fontWeight: "600",
-    color: COLORS.outInk,
+    color: colors.outInk,
   },
   confirmBox: {
-    backgroundColor: COLORS.outBg,
-    borderColor: COLORS.outBorder,
+    backgroundColor: colors.outBg,
+    borderColor: colors.outBorder,
     borderWidth: 1,
     borderRadius: RADIUS.lg,
     padding: 14,
@@ -919,7 +923,7 @@ const styles = StyleSheet.create({
   confirmText: {
     fontSize: 14,
     fontWeight: "600",
-    color: COLORS.outInk,
+    color: colors.outInk,
     textAlign: "center",
   },
   confirmRow: {
@@ -930,31 +934,32 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 46,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
   },
   keepBtnText: {
     fontSize: 14,
     fontWeight: "600",
-    color: COLORS.ink,
+    color: colors.ink,
   },
   confirmDelBtn: {
     flex: 1,
     minHeight: 46,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.outDot,
+    backgroundColor: colors.outDot,
     justifyContent: "center",
     alignItems: "center",
   },
   confirmDelText: {
     fontSize: 14,
     fontWeight: "700",
-    color: COLORS.white,
+    color: colors.white,
   },
   disabled: {
     opacity: 0.6,
   },
-});
+  });
+}

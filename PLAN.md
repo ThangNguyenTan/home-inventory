@@ -73,3 +73,9 @@
 - [x] Wire dual-mode Google OAuth (Direct Google OAuth priority + Neon Auth Google OAuth bridge fallback)
 - [x] Deploy to Vercel, push `main` to `https://github.com/ThangNguyenTan/home-inventory.git`, and rebuild signed Android APK (`22.28 MB`, verified v2)
 - [x] Add `https://home-shelf-psi.vercel.app` to Neon Auth Trusted Domains in Neon Console (1-step external console action; zero redeploy needed)
+
+### M10: Warm Espresso Dark Mode (Web & Mobile)
+- [x] Add Warm Espresso CSS custom properties (`:root` + `html[data-theme="dark"]`), `ThemeProvider`, and anti-FOUC init script
+- [x] Add `ThemeToggle`, `SunIcon`/`MoonIcon`, and EN/VI labels across Web and Mobile top bars
+- [x] Migrate all Web and Mobile components to dynamic theme tokens (`inkInverse`, `scrim`, `iconTile`, `toastBg`/`toastInk`, white QR containers)
+- [x] Verify `npm run check`, mobile `typecheck`, live Vercel HTML/CSS probe, and rebuilt signed Android APK (`22.28 MB`, verified v2)
