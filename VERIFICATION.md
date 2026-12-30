@@ -1,6 +1,6 @@
 # Home Shelf: Verification & Usability Checklist
 
-- **Status:** `PASS (Web + Neon Auth/RBAC + Dual-Mode OAuth + Signed Android APK); MANUAL_STEP (Add prod domain in Neon Console)`
+- **Status:** `PASS (Web + Neon Auth/RBAC + Live Prod Google OAuth + Signed Android APK)`
 - **Last Verified:** 2026-12-30
 
 ## 1. Automated Gate (`npm run check`)
@@ -13,7 +13,7 @@
 | Vercel production deployment | `vercel deploy --prod` | `PASS` | `READY`, aliased to `https://home-shelf-psi.vercel.app` (`dpl_Bq2BcjXXDyekvP7yQwjyLCqaPG83`) |
 | Live Neon Postgres E2E test | PowerShell API smoke against `https://home-shelf-psi.vercel.app` | `PASS` | `db=neon`, owner register, `401` unauth, invite `R64L-TK2X`, partner joins same home, `403` member invite blocked, cross-account Neon sync `syncedQty=5`, promote `owner`, revoke invite |
 | Local live Neon Auth to Google redirect | `next start -p 3000` + PowerShell probes | `PASS` | `/api/auth/providers` `200 {"google":true,"mode":"neon"}`; web & mobile `/start` `307` to Neon Auth init URL with `hs_neon_challenge,hs_oauth_state`; Neon init `302` to `accounts.google.com`; evil mobile redirect `400` |
-| Prod Google OAuth probe | PowerShell probes against `https://home-shelf-psi.vercel.app` | `MANUAL_STEP` | `/api/health` `200 {"ok":true,"database":"neon"}`; `/api/auth/providers` `200 {"google":true,"mode":"neon"}`; evil redirect `400`; `/start?platform=web` `307 /?authError=neon_domain_untrusted` until `https://home-shelf-psi.vercel.app` is added to Neon Auth Trusted Domains |
+| Prod Google OAuth probe | PowerShell probes against `https://home-shelf-psi.vercel.app` | `PASS` | `/api/auth/providers` `200 {"google":true,"mode":"neon"}`; web & mobile `/start` `307` to Neon Auth init URL with `hs_neon_challenge,hs_oauth_state`; Neon init `302` to `accounts.google.com` |
 | Mobile TypeScript check | `cd mobile; npm run typecheck` | `PASS` | `tsc --noEmit` exited 0 with zero errors |
 | Signed Android release APK | `gradlew.bat assembleRelease` (`arm64-v8a`) + `apksigner verify` | `PASS` | `C:\HomeInventory\HomeShelf-android.apk` (`22.28 MB`, APK Signature Scheme v2 `true`, 1 signer) |
 
